@@ -441,6 +441,10 @@
             const offsetX = 0.0;
             const offsetY = -0.03;
 
+            // Scale drawn point count with rendered portrait area so mobile matches desktop density
+            const densityScale = clamp((sizePx * sizePx) / (700 * 700), 0.28, 1.0);
+            const drawCount = Math.round(POINT_COUNT * densityScale);
+
             if (this.gl) {
                 const gl = this.gl;
                 gl.clear(gl.COLOR_BUFFER_BIT);
@@ -462,7 +466,7 @@
                 gl.enableVertexAttribArray(this.loc.aRand);
                 gl.vertexAttribPointer(this.loc.aRand, 3, gl.FLOAT, false, 0, 0);
 
-                gl.drawArrays(gl.POINTS, 0, POINT_COUNT);
+                gl.drawArrays(gl.POINTS, 0, drawCount);
                 gl.disableVertexAttribArray(this.loc.aPos);
                 gl.disableVertexAttribArray(this.loc.aRand);
             } else if (this.ctx2d) {
@@ -474,7 +478,7 @@
                 if (alpha <= 0.01) return;
                 ctx.fillStyle = `rgba(217, 219, 224, ${alpha.toFixed(3)})`;
                 const dot = Math.max(1, Math.round(this.dpr * 0.9));
-                for (let i = 0; i < POINT_COUNT; i++) {
+                for (let i = 0; i < drawCount; i++) {
                     const u = this.positions[i * 2];
                     const v = this.positions[i * 2 + 1];
                     const ndcX = u * scaleX + offsetX;
