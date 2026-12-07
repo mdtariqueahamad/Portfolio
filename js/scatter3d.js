@@ -1,0 +1,491 @@
+/* ============================================
+   PURE WHITE POINT PORTRAIT RENDERER
+   Plots 210,000 pure white points (#ffffff at 90%
+   brightness) of the mirrored subject from photo.png.
+   Supports cursor scatter on hover and upward scatter
+   transition on scroll.
+   ============================================ */
+
+(function () {
+    'use strict';
+
+    const POINT_COUNT = 210000;
+    const SAMPLE_SIZE = 360;
+
+    const clamp = (v, min, max) => Math.min(Math.max(v, min), max);
+    const lerp = (a, b, t) => a + (b - a) * t;
+
+    function mulberry32(seed) {
+        let a = seed >>> 0;
+        return function () {
+            a |= 0;
+            a = (a + 0x6D2B79F5) | 0;
+            let t = Math.imul(a ^ (a >>> 15), 1 | a);
+            t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+            return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+    }
+
+    function buildWhitePointCloud(img, maskImg) {
+        const W = SAMPLE_SIZE;
+        const H = SAMPLE_SIZE;
+
+        const imgCanvas = document.createElement('canvas');
+        imgCanvas.width = W;
+        imgCanvas.height = H;
+        const imgCtx = imgCanvas.getContext('2d', { willReadFrequently: true });
+
+        // Mirror horizontally so subject faces toward the hero text
+        imgCtx.save();
+        imgCtx.translate(W, 0);
+        imgCtx.scale(-1, 1);
+        imgCtx.drawImage(img, 0, 0, W, H);
+        imgCtx.restore();
+
+        const imgData = imgCtx.getImageData(0, 0, W, H).data;
+
+        let maskData = null;
+        if (maskImg) {
+            const maskCanvas = document.createElement('canvas');
+            maskCanvas.width = W;
+            maskCanvas.height = H;
+            const maskCtx = maskCanvas.getContext('2d', { willReadFrequently: true });
+            maskCtx.save();
+            maskCtx.translate(W, 0);
+            maskCtx.scale(-1, 1);
+            maskCtx.drawImage(maskImg, 0, 0, W, H);
+            maskCtx.restore();
+            maskData = maskCtx.getImageData(0, 0, W, H).data;
+        }
+
+        const totalPixels = W * H;
+        const lum = new Float32Array(totalPixels);
+        for (let i = 0; i < totalPixels; i++) {
+            const idx = i * 4;
+            lum[i] = (0.299 * imgData[idx] + 0.587 * imgData[idx + 1] + 0.114 * imgData[idx + 2]) / 255;
+        }
+
+        const cdf = new Float64Array(totalPixels);
+        let runningSum = 0;
+
+        for (let py = 0; py < H; py++) {
+            const yn = py / (H - 1);
+            const bottomFade = Math.min(1, Math.max(0, (0.98 - yn) / 0.16));
+            const faceWeight = yn < 0.68 ? 1.0 : 0.52 + 0.48 * bottomFade;
+
+            for (let px = 0; px < W; px++) {
+                const i = py * W + px;
+                const xn = px / (W - 1);
+                const maskVal = maskData ? maskData[i * 4] / 255 : 1.0;
+
+                const lumL = lum[py * W + Math.max(0, px - 1)];
+                const lumR = lum[py * W + Math.min(W - 1, px + 1)];
+                const lumU = lum[Math.max(0, py - 1) * W + px];
+                const lumD = lum[Math.min(H - 1, py + 1) * W + px];
+                const edge = Math.min(1.0, Math.hypot(lumR - lumL, lumD - lumU) * 5.0);
+
+                const l = lum[i];
+                // Gentle mid-shadow lift + under-eye fill so dark eye-socket shadows stay evenly stippled
+                const dxEye = (xn - 0.57) / 0.055;
+                const dyEye = (yn - 0.375) / 0.032;
+                const underEye = Math.exp(-(dxEye * dxEye + dyEye * dyEye));
+                let lAdj = l + 0.18 * l * (1.0 - l);
+                if (l > 0.15) {
+                    lAdj = Math.min(1.0, lAdj + 0.09 * underEye);
+                }
+                const w = maskVal * bottomFade * faceWeight * (0.018 + 0.90 * Math.pow(lAdj, 2.05) + 0.20 * edge * Math.sqrt(l));
+                runningSum += w;
+                cdf[i] = runningSum;
+            }
+        }
+
+        const positions = new Float32Array(POINT_COUNT * 2);
+        const rands = new Float32Array(POINT_COUNT * 3);
+        const rng = mulberry32(42071);
+
+        for (let p = 0; p < POINT_COUNT; p++) {
+            const target = rng() * runningSum;
+
+            let lo = 0;
+            let hi = totalPixels - 1;
+            while (lo < hi) {
+                const mid = (lo + hi) >>> 1;
+                if (cdf[mid] < target) {
+                    lo = mid + 1;
+                } else {
+                    hi = mid;
+                }
+            }
+
+            const py = Math.floor(lo / W) + (rng() - 0.5) * 0.92;
+            const px = (lo % W) + (rng() - 0.5) * 0.92;
+
+            const u = (px / (W - 1)) * 2.0 - 1.0;
+            const v = 1.0 - (py / (H - 1)) * 2.0;
+
+            const p2 = p * 2;
+            positions[p2] = u;
+            positions[p2 + 1] = v;
+
+            const p3 = p * 3;
+            rands[p3] = rng() * 2.0 - 1.0;      // random X scatter dir [-1, 1]
+            rands[p3 + 1] = rng() * 2.0 - 1.0;  // random Y scatter dir [-1, 1]
+            rands[p3 + 2] = rng();              // speed / stagger seed [0, 1]
+        }
+
+        return { positions, rands };
+    }
+
+    function createShader(gl, type, src) {
+        const shader = gl.createShader(type);
+        gl.shaderSource(shader, src);
+        gl.compileShader(shader);
+        if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+            gl.deleteShader(shader);
+            return null;
+        }
+        return shader;
+    }
+
+    function createProgram(gl, vsSrc, fsSrc) {
+        const vs = createShader(gl, gl.VERTEX_SHADER, vsSrc);
+        const fs = createShader(gl, gl.FRAGMENT_SHADER, fsSrc);
+        if (!vs || !fs) return null;
+        const prog = gl.createProgram();
+        gl.attachShader(prog, vs);
+        gl.attachShader(prog, fs);
+        gl.linkProgram(prog);
+        if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+            gl.deleteProgram(prog);
+            return null;
+        }
+        return prog;
+    }
+
+    class ScatterPortrait3D {
+        constructor(options) {
+            this.canvas = options.canvas;
+            this.imageSrc = options.imageSrc || 'photo.png';
+            this.positions = null;
+            this.rands = null;
+            this.gl = null;
+            this.ctx2d = null;
+            this.width = 720;
+            this.height = 900;
+            this.dpr = 1;
+
+            // Cursor hover scatter state
+            this.pointerX = 0;
+            this.pointerY = 0;
+            this.targetPointerX = 0;
+            this.targetPointerY = 0;
+            this.pointerActive = 0;
+            this.targetPointerActive = 0;
+
+            // Scroll scatter-upward state (0 = intact, 1 = scattered upward)
+            this.scrollProgress = 0;
+
+            this.startTime = performance.now();
+            this.rafId = null;
+            this.init();
+        }
+
+        init() {
+            this.resize();
+            window.addEventListener('resize', () => {
+                this.resize();
+                this.requestDraw();
+            });
+
+            this.bindPointerEvents();
+
+            this.loadImageAndMask((img, maskImg) => {
+                const cloud = buildWhitePointCloud(img, maskImg);
+                this.positions = cloud.positions;
+                this.rands = cloud.rands;
+                if (!this.initWebGL()) {
+                    this.ctx2d = this.canvas.getContext('2d');
+                }
+                this.requestDraw();
+            });
+        }
+
+        bindPointerEvents() {
+            const onMove = (e) => {
+                if (this.scrollProgress > 0.85) {
+                    this.targetPointerActive = 0;
+                    this.requestDraw();
+                    return;
+                }
+                const rect = this.canvas.getBoundingClientRect();
+                if (
+                    e.clientX >= rect.left - 40 &&
+                    e.clientX <= rect.right + 40 &&
+                    e.clientY >= rect.top &&
+                    e.clientY <= rect.bottom
+                ) {
+                    const nx = ((e.clientX - rect.left) / rect.width) * 2.0 - 1.0;
+                    const ny = 1.0 - ((e.clientY - rect.top) / rect.height) * 2.0;
+                    this.targetPointerX = nx;
+                    this.targetPointerY = ny;
+                    this.targetPointerActive = 1.0;
+                } else {
+                    this.targetPointerActive = 0.0;
+                }
+                this.requestDraw();
+            };
+
+            const onLeave = () => {
+                this.targetPointerActive = 0.0;
+                this.requestDraw();
+            };
+
+            window.addEventListener('pointermove', onMove, { passive: true });
+            document.addEventListener('mouseleave', onLeave);
+        }
+
+        setScrollProgress(p) {
+            this.scrollProgress = clamp(p, 0, 1);
+            this.requestDraw();
+        }
+
+        requestDraw() {
+            if (this.rafId) return;
+            const tick = () => {
+                this.rafId = null;
+
+                this.pointerX = lerp(this.pointerX, this.targetPointerX, 0.22);
+                this.pointerY = lerp(this.pointerY, this.targetPointerY, 0.22);
+                this.pointerActive = lerp(this.pointerActive, this.targetPointerActive, 0.14);
+
+                this.draw();
+
+                const stillAnimating =
+                    this.pointerActive > 0.004 ||
+                    Math.abs(this.pointerActive - this.targetPointerActive) > 0.004;
+
+                if (stillAnimating) {
+                    this.rafId = requestAnimationFrame(tick);
+                }
+            };
+            this.rafId = requestAnimationFrame(tick);
+        }
+
+        loadImageAndMask(cb) {
+            const loadImg = (src, onDone) => {
+                const image = new Image();
+                image.onload = () => onDone(image);
+                image.onerror = () => onDone(null);
+                image.src = src;
+            };
+
+            const loadMaskThenFinish = (photoImg) => {
+                if (window.__PHOTO_MASK_DATA_URI__) {
+                    loadImg(window.__PHOTO_MASK_DATA_URI__, (maskImg) => cb(photoImg, maskImg));
+                } else {
+                    cb(photoImg, null);
+                }
+            };
+
+            loadImg(this.imageSrc, (img) => {
+                if (!img) {
+                    if (window.__PHOTO_FALLBACK_DATA_URI__) {
+                        loadImg(window.__PHOTO_FALLBACK_DATA_URI__, loadMaskThenFinish);
+                    }
+                    return;
+                }
+                try {
+                    const test = document.createElement('canvas');
+                    test.width = 4;
+                    test.height = 4;
+                    const tctx = test.getContext('2d');
+                    tctx.drawImage(img, 0, 0, 4, 4);
+                    tctx.getImageData(0, 0, 1, 1);
+                    loadMaskThenFinish(img);
+                } catch (err) {
+                    if (window.__PHOTO_FALLBACK_DATA_URI__) {
+                        loadImg(window.__PHOTO_FALLBACK_DATA_URI__, loadMaskThenFinish);
+                    }
+                }
+            });
+        }
+
+        resize() {
+            const parent = this.canvas.parentElement;
+            const rect = parent.getBoundingClientRect();
+            this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+            this.width = Math.max(240, Math.round(rect.width));
+            this.height = Math.max(240, Math.round(rect.height));
+            this.canvas.width = Math.round(this.width * this.dpr);
+            this.canvas.height = Math.round(this.height * this.dpr);
+            if (this.gl) {
+                this.gl.viewport(0, 0, this.canvas.width, this.canvas.height);
+            }
+        }
+
+        initWebGL() {
+            const gl = this.canvas.getContext('webgl', {
+                alpha: true,
+                antialias: false,
+                powerPreference: 'high-performance'
+            });
+            if (!gl) return false;
+            this.gl = gl;
+
+            const vsSrc = `
+                attribute vec2 aPos;
+                attribute vec3 aRand;
+
+                uniform vec2 uScale;
+                uniform vec2 uOffset;
+                uniform vec2 uResolution;
+                uniform vec2 uPointer;
+                uniform float uPointerActive;
+                uniform float uScroll;
+                uniform float uTime;
+                uniform float uPointSize;
+
+                varying float vAlpha;
+
+                void main() {
+                    vec2 ndc = aPos * uScale + uOffset;
+                    vec2 halfRes = uResolution * 0.5;
+                    vec2 pxPos = ndc * halfRes;
+
+                    float alpha = 0.90;
+
+                    // Hover isotropic particle scatter around cursor (tight radius, evenly distributed 360°)
+                    if (uPointerActive > 0.002) {
+                        vec2 cursorPx = uPointer * halfRes;
+                        vec2 diff = pxPos - cursorPx;
+                        float d2 = dot(diff, diff);
+                        float sigma = 25.0;
+                        float dome = exp(-d2 / (2.0 * sigma * sigma)) * uPointerActive;
+                        if (dome > 0.002) {
+                            float angle = aRand.x * 3.14159265 + aRand.y * 1.5707963;
+                            vec2 isoDir = vec2(cos(angle), sin(angle));
+                            float mag = dome * (5.0 + aRand.z * 26.0);
+                            vec2 drift = vec2(
+                                cos(uTime * 2.1 + aRand.y * 12.566),
+                                sin(uTime * 2.3 + aRand.z * 18.849)
+                            ) * 1.6 * dome;
+                            pxPos += isoDir * mag + drift;
+                            // Thin overlapping points cleanly while keeping visible points 100% pure white
+                            if (dome > 0.24 && aRand.z < dome * 0.45) {
+                                alpha = 0.0;
+                            }
+                        }
+                    }
+
+                    // Scroll upward scatter transition (completes cleanly by uScroll = 0.54)
+                    if (uScroll > 0.001) {
+                        float sp = clamp((uScroll / 0.54) * (0.92 + aRand.z * 0.45), 0.0, 1.0);
+                        float ease = sp * sp * (3.0 - 2.0 * sp);
+                        pxPos.y += ease * (uResolution.y * (0.72 + aRand.z * 0.78));
+                        pxPos.x += ease * aRand.x * (uResolution.x * 0.34);
+                        alpha *= (1.0 - smoothstep(0.18, 0.54, uScroll + aRand.z * 0.08));
+                    }
+
+                    gl_Position = vec4(pxPos / halfRes, 0.0, 1.0);
+                    gl_PointSize = uPointSize;
+                    vAlpha = alpha;
+                }
+            `;
+
+            const fsSrc = `
+                precision mediump float;
+                varying float vAlpha;
+                void main() {
+                    if (vAlpha <= 0.01) discard;
+                    gl_FragColor = vec4(0.949, 0.957, 0.973, vAlpha);
+                }
+            `;
+
+            this.prog = createProgram(gl, vsSrc, fsSrc);
+            if (!this.prog) return false;
+
+            this.posBuf = gl.createBuffer();
+            gl.bindBuffer(gl.ARRAY_BUFFER, this.posBuf);
+            gl.bufferData(gl.ARRAY_BUFFER, this.positions, gl.STATIC_DRAW);
+
+            this.randBuf = gl.createBuffer();
+            gl.bindBuffer(gl.ARRAY_BUFFER, this.randBuf);
+            gl.bufferData(gl.ARRAY_BUFFER, this.rands, gl.STATIC_DRAW);
+
+            this.loc = {
+                aPos: gl.getAttribLocation(this.prog, 'aPos'),
+                aRand: gl.getAttribLocation(this.prog, 'aRand'),
+                uScale: gl.getUniformLocation(this.prog, 'uScale'),
+                uOffset: gl.getUniformLocation(this.prog, 'uOffset'),
+                uResolution: gl.getUniformLocation(this.prog, 'uResolution'),
+                uPointer: gl.getUniformLocation(this.prog, 'uPointer'),
+                uPointerActive: gl.getUniformLocation(this.prog, 'uPointerActive'),
+                uScroll: gl.getUniformLocation(this.prog, 'uScroll'),
+                uTime: gl.getUniformLocation(this.prog, 'uTime'),
+                uPointSize: gl.getUniformLocation(this.prog, 'uPointSize')
+            };
+
+            gl.viewport(0, 0, this.canvas.width, this.canvas.height);
+            gl.enable(gl.BLEND);
+            gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+            gl.clearColor(0, 0, 0, 0);
+            return true;
+        }
+
+        draw() {
+            if (!this.positions) return;
+
+            const sizePx = Math.min(this.width * 1.02, this.height * 1.04);
+            const scaleX = sizePx / this.width;
+            const scaleY = sizePx / this.height;
+            const offsetX = 0.0;
+            const offsetY = -0.03;
+
+            if (this.gl) {
+                const gl = this.gl;
+                gl.clear(gl.COLOR_BUFFER_BIT);
+                gl.useProgram(this.prog);
+                gl.uniform2f(this.loc.uScale, scaleX, scaleY);
+                gl.uniform2f(this.loc.uOffset, offsetX, offsetY);
+                gl.uniform2f(this.loc.uResolution, this.width, this.height);
+                gl.uniform2f(this.loc.uPointer, this.pointerX, this.pointerY);
+                gl.uniform1f(this.loc.uPointerActive, this.pointerActive);
+                gl.uniform1f(this.loc.uScroll, this.scrollProgress);
+                gl.uniform1f(this.loc.uTime, (performance.now() - this.startTime) * 0.001);
+                gl.uniform1f(this.loc.uPointSize, Math.max(1.0, Math.min(this.dpr, 1.75)));
+
+                gl.bindBuffer(gl.ARRAY_BUFFER, this.posBuf);
+                gl.enableVertexAttribArray(this.loc.aPos);
+                gl.vertexAttribPointer(this.loc.aPos, 2, gl.FLOAT, false, 0, 0);
+
+                gl.bindBuffer(gl.ARRAY_BUFFER, this.randBuf);
+                gl.enableVertexAttribArray(this.loc.aRand);
+                gl.vertexAttribPointer(this.loc.aRand, 3, gl.FLOAT, false, 0, 0);
+
+                gl.drawArrays(gl.POINTS, 0, POINT_COUNT);
+                gl.disableVertexAttribArray(this.loc.aPos);
+                gl.disableVertexAttribArray(this.loc.aRand);
+            } else if (this.ctx2d) {
+                const ctx = this.ctx2d;
+                const w = this.canvas.width;
+                const h = this.canvas.height;
+                ctx.clearRect(0, 0, w, h);
+                const alpha = 0.9 * (1 - clamp(this.scrollProgress, 0, 1));
+                if (alpha <= 0.01) return;
+                ctx.fillStyle = `rgba(242, 244, 248, ${alpha.toFixed(3)})`;
+                const dot = Math.max(1, Math.round(this.dpr * 0.9));
+                for (let i = 0; i < POINT_COUNT; i++) {
+                    const u = this.positions[i * 2];
+                    const v = this.positions[i * 2 + 1];
+                    const ndcX = u * scaleX + offsetX;
+                    const ndcY = v * scaleY + offsetY;
+                    const sx = (ndcX * 0.5 + 0.5) * w;
+                    const sy = (0.5 - ndcY * 0.5) * h - this.scrollProgress * h * 0.6;
+                    ctx.fillRect(sx, sy, dot, dot);
+                }
+            }
+        }
+    }
+
+    window.ScatterPortrait3D = ScatterPortrait3D;
+})();

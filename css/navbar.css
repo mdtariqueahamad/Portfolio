@@ -9,8 +9,8 @@
     left: 0;
     width: 0%;
     height: 2px;
-    background: linear-gradient(90deg, #8e8e93, #ffffff);
-    box-shadow: 0 0 8px rgba(255, 255, 255, 0.4);
+    background: linear-gradient(90deg, #656a74, #c4c9d4, #f8f9fb);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.55);
     z-index: 10001;
     transition: width 0.08s ease-out;
 }
@@ -51,7 +51,7 @@
 }
 
 .logo-bracket {
-    color: var(--text-secondary);
+    color: var(--text-muted);
 }
 
 .nav-links {
@@ -76,14 +76,14 @@
     left: 0;
     width: 0%;
     height: 1.5px;
-    background: #ffffff;
+    background: var(--text-primary);
     transition: width var(--transition-fast);
     border-radius: 1px;
 }
 
 .nav-link:hover,
 .nav-link.active {
-    color: #ffffff;
+    color: var(--text-primary);
 }
 
 .nav-link:hover::after,

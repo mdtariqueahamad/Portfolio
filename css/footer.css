@@ -46,9 +46,10 @@
 }
 
 .back-to-top:hover {
-    background: #ffffff;
-    color: #0a0b0e;
-    transform: translateY(-3px);
+    background: var(--text-primary);
+    color: var(--bg-primary);
+    border-color: var(--text-primary);
+    transform: scale(1.03);
 }
 
 @media (max-width: 600px) {

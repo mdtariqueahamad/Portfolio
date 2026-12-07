@@ -39,12 +39,13 @@
     width: 44px;
     height: 44px;
     border-radius: 12px;
-    background: rgba(255, 255, 255, 0.06);
-    border: 1px solid var(--border-silver);
+    background: rgba(10, 9, 8, 0.52);
+    border: 1px solid var(--border-color);
+    box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.45), 0 4px 12px rgba(0, 0, 0, 0.35);
     display: flex;
     align-items: center;
     justify-content: center;
-    color: #ffffff;
+    color: var(--text-primary);
 }
 
 .skill-category-header h3 {
@@ -65,8 +66,9 @@
     display: inline-flex;
     align-items: center;
     padding: 8px 16px;
-    background: rgba(255, 255, 255, 0.04);
+    background: rgba(10, 9, 8, 0.42);
     border: 1px solid var(--border-color);
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.32);
     border-radius: 20px;
     font-size: 0.9rem;
     font-weight: 500;
@@ -75,10 +77,10 @@
 }
 
 .skill-pill:hover {
-    background: rgba(255, 255, 255, 0.09);
+    background: rgba(242, 244, 248, 0.08);
     border-color: var(--border-hover);
-    color: #ffffff;
-    transform: translateY(-2px);
+    color: var(--ivory-bright);
+    transform: scale(1.02);
 }
 
 /* ============================================
@@ -87,9 +89,9 @@
 .dsa-highlight-card {
     grid-column: 1 / -1;
     position: relative;
-    background: linear-gradient(135deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0.02) 100%);
+    background: linear-gradient(135deg, rgba(242, 244, 248, 0.055) 0%, rgba(8, 9, 12, 0.35) 100%);
     border: 1px solid var(--border-silver);
-    box-shadow: 0 8px 36px rgba(0, 0, 0, 0.5), inset 0 1px 0 0 rgba(255, 255, 255, 0.2);
+    box-shadow: 0 14px 44px rgba(0, 0, 0, 0.56), inset 0 1px 0 0 rgba(248, 249, 251, 0.14);
     padding: 36px 40px;
     overflow: hidden;
 }
@@ -101,7 +103,7 @@
     left: 20%;
     right: 20%;
     height: 1px;
-    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+    background: linear-gradient(90deg, transparent, rgba(242, 244, 248, 0.38), transparent);
 }
 
 .dsa-card-header {
@@ -122,7 +124,7 @@
 .dsa-header-left h3 {
     font-size: 1.5rem;
     font-weight: 700;
-    color: #ffffff;
+    color: var(--text-primary);
     letter-spacing: -0.3px;
 }
 
@@ -141,8 +143,9 @@
 }
 
 .dsa-stat-badge {
-    background: rgba(255, 255, 255, 0.035);
+    background: rgba(10, 9, 8, 0.45);
     border: 1px solid var(--border-color);
+    box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.42);
     border-radius: 18px;
     padding: 24px;
     text-align: center;
@@ -150,9 +153,8 @@
 }
 
 .dsa-stat-badge:hover {
-    background: rgba(255, 255, 255, 0.07);
+    background: rgba(10, 9, 8, 0.6);
     border-color: var(--border-hover);
-    transform: translateY(-2px);
 }
 
 .dsa-stat-number {
@@ -161,7 +163,7 @@
     line-height: 1;
     margin-bottom: 8px;
     letter-spacing: -1px;
-    background: linear-gradient(180deg, #ffffff 0%, #b8b8c2 100%);
+    background: linear-gradient(180deg, #f8f9fb 0%, #989ea9 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
 }
@@ -185,19 +187,20 @@
     align-items: center;
     gap: 8px;
     padding: 10px 22px;
-    background: rgba(255, 255, 255, 0.08);
+    background: rgba(10, 9, 8, 0.52);
     border: 1px solid var(--border-silver);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
     border-radius: 20px;
     font-size: 0.9rem;
     font-weight: 500;
-    color: #ffffff;
+    color: var(--text-primary);
     transition: all var(--transition-fast);
 }
 
 .dsa-leetcode-link:hover {
-    background: #ffffff;
-    color: #0a0b0e;
-    border-color: #ffffff;
+    background: var(--text-primary);
+    color: var(--bg-primary);
+    border-color: var(--text-primary);
     transform: translateY(-2px);
 }
 
