@@ -1,7 +1,7 @@
 /* ============================================
    PURE WHITE POINT PORTRAIT RENDERER
-   Plots 210,000 pure white points (#ffffff at 90%
-   brightness) of the mirrored subject from photo.png.
+   Plots 210,000 silver-white points (~65% brightness)
+   of the mirrored subject from photo.png.
    Supports cursor scatter on hover and upward scatter
    transition on scroll.
    ============================================ */
@@ -352,7 +352,7 @@
                     vec2 halfRes = uResolution * 0.5;
                     vec2 pxPos = ndc * halfRes;
 
-                    float alpha = 0.90;
+                    float alpha = 0.65;
 
                     // Hover isotropic particle scatter around cursor (tight radius, evenly distributed 360°)
                     if (uPointerActive > 0.002) {
@@ -397,7 +397,7 @@
                 varying float vAlpha;
                 void main() {
                     if (vAlpha <= 0.01) discard;
-                    gl_FragColor = vec4(0.949, 0.957, 0.973, vAlpha);
+                    gl_FragColor = vec4(0.85, 0.86, 0.88, vAlpha);
                 }
             `;
 
@@ -470,9 +470,9 @@
                 const w = this.canvas.width;
                 const h = this.canvas.height;
                 ctx.clearRect(0, 0, w, h);
-                const alpha = 0.9 * (1 - clamp(this.scrollProgress, 0, 1));
+                const alpha = 0.65 * (1 - clamp(this.scrollProgress, 0, 1));
                 if (alpha <= 0.01) return;
-                ctx.fillStyle = `rgba(242, 244, 248, ${alpha.toFixed(3)})`;
+                ctx.fillStyle = `rgba(217, 219, 224, ${alpha.toFixed(3)})`;
                 const dot = Math.max(1, Math.round(this.dpr * 0.9));
                 for (let i = 0; i < POINT_COUNT; i++) {
                     const u = this.positions[i * 2];
