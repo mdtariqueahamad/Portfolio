@@ -32,6 +32,24 @@
     color: var(--text-muted);
 }
 
+.footer-links {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 22px;
+}
+
+.footer-links a {
+    font-size: 0.86rem;
+    color: var(--text-secondary);
+    transition: color var(--transition-fast);
+}
+
+.footer-links a:hover {
+    color: var(--text-primary);
+}
+
 .back-to-top {
     width: 44px;
     height: 44px;
@@ -52,7 +70,7 @@
     transform: scale(1.03);
 }
 
-@media (max-width: 600px) {
+@media (max-width: 780px) {
     .footer-container {
         flex-direction: column;
         gap: 20px;

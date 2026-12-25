@@ -60,9 +60,9 @@
     const typingElement = document.getElementById('typingText');
     const phrases = [
         'Software Engineer',
-        'Data Structures & Algorithms',
-        'Full-Stack Developer',
-        'Problem Solver'
+        'AI Agents & Tool Calling',
+        'Competitive Programmer',
+        'Problem Solver · Top 7% LC'
     ];
     let phraseIndex = 0;
     let charIndex = 0;
@@ -260,7 +260,7 @@
                     aboutSection.querySelectorAll('.reveal-up, .reveal-left, .reveal-right').forEach(function (el) {
                         el.classList.add('revealed');
                     });
-                    aboutSection.querySelectorAll('.stat-number').forEach(function (counter) {
+                    aboutSection.querySelectorAll('.stat-number:not(.stat-static)').forEach(function (counter) {
                         animateCounter(counter);
                     });
                 } else if (p < 0.48 && aboutStageShown) {
@@ -268,7 +268,7 @@
                     aboutSection.querySelectorAll('.reveal-up, .reveal-left, .reveal-right').forEach(function (el) {
                         el.classList.remove('revealed');
                     });
-                    aboutSection.querySelectorAll('.stat-number').forEach(function (counter) {
+                    aboutSection.querySelectorAll('.stat-number:not(.stat-static)').forEach(function (counter) {
                         counter.textContent = '0';
                         counter.dataset.isCounting = 'false';
                     });
@@ -319,6 +319,14 @@
         navLinks.classList.toggle('active');
     });
 
+    hamburger.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            hamburger.classList.toggle('active');
+            navLinks.classList.toggle('active');
+        }
+    });
+
     navLinks.querySelectorAll('.nav-link').forEach(function (link) {
         link.addEventListener('click', function () {
             hamburger.classList.remove('active');
@@ -361,7 +369,7 @@
     /* ----------------------------------------
        8. COUNTER ANIMATION (Reversible)
        ---------------------------------------- */
-    const counters = document.querySelectorAll('.stat-number, .dsa-stat-number');
+    const counters = document.querySelectorAll('.stat-number:not(.stat-static), .dsa-stat-number');
 
     const counterObserver = new IntersectionObserver(function (entries) {
         entries.forEach(function (entry) {
@@ -571,6 +579,223 @@
     }
 
     /* ----------------------------------------
-       15. CLEAN END OF MODULE
+       15. PROJECT FILTERING
+       ---------------------------------------- */
+    const filterButtons = document.querySelectorAll('.filter-btn');
+    const projectCards = document.querySelectorAll('.project-card');
+
+    filterButtons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            const filter = btn.dataset.filter || 'all';
+            filterButtons.forEach(function (b) {
+                const isActive = b === btn;
+                b.classList.toggle('active', isActive);
+                b.setAttribute('aria-selected', isActive ? 'true' : 'false');
+            });
+
+            projectCards.forEach(function (card) {
+                const categories = (card.dataset.category || '').split(/\s+/);
+                const matches = filter === 'all' || categories.indexOf(filter) !== -1;
+                card.classList.toggle('is-hidden', !matches);
+                if (matches) {
+                    card.classList.add('revealed');
+                }
+            });
+        });
+    });
+
+    /* ----------------------------------------
+       16. INTERACTIVE CASE STUDY MODAL
+       ---------------------------------------- */
+    const PROJECT_DATA = {
+        synopse: {
+            category: 'AI Agent · CLI',
+            date: 'Dec 2026',
+            title: 'Synopse — CLI Conversational AI Agent',
+            summary: 'A multi-turn terminal AI assistant built in Python with the OpenAI SDK. Configurable for any OpenAI-compatible endpoint via environment variables, engineered for real-time streaming and reliable chained tool execution.',
+            highlights: [
+                'Implemented real-time token streaming with incremental delta assembly for both assistant text and fragmented tool-call payloads.',
+                'Built an iterative function-calling loop with JSON Schema tool definitions and a 10-round safety cap for chained tool execution with graceful fallback.',
+                'Integrated live tools for DuckDuckGo web search (DDGS), city weather via the wttr.in REST API (with timeouts and HTTP error handling), and local date/time.',
+                'Designed dictionary-based tool dispatching with JSON argument parsing, structured error handling, and toggleable debug logging.'
+            ],
+            tech: ['Python', 'OpenAI SDK', 'REST APIs', 'JSON Schema', 'DuckDuckGo Search (DDGS)', 'python-dotenv'],
+            github: 'https://github.com/mdtariqueahamad/synopse',
+            live: null
+        },
+        wedding: {
+            category: 'Full-Stack · 3D Web',
+            date: 'Production · 200+ Guests',
+            title: 'Wedding Invitation Platform',
+            summary: 'A private, personalized 3D event invitation website built for 200+ real guests — focused on seamless passwordless privacy, broad device performance, bilingual presentation, and protected admin workflows.',
+            highlights: [
+                'Solved invite privacy with per-guest access, issuing each of the 200+ guests a unique code tied to their invitation and backed by database validation.',
+                'Designed a URL-based access flow that maps unique invite links to secure sessions and redirects to a masked URL — eliminating passwords while protecting guest data.',
+                'Optimized the Three.js 3D experience with device capability detection, capped pixel ratio, reduced-motion support, and graceful WebGL fallbacks across devices.',
+                'Implemented a secure admin workflow protected by a 6-digit authenticator code (2FA).',
+                'Added custom WhatsApp and Instagram link previews plus automatic English-to-Urdu name translation for bilingual guest support.'
+            ],
+            tech: ['React', 'Three.js', 'Tailwind CSS', 'MongoDB', 'Vercel'],
+            github: null,
+            live: null
+        },
+        omnibin: {
+            category: 'IoT · Hackathon Winner',
+            date: 'May 2026 · 2nd Place',
+            title: 'OmniBin — Smart Waste Management',
+            summary: 'Led a 5-member team at BGI Hackathon 2026 to build an end-to-end IoT waste monitoring and optimization platform — winning 2nd Place against 600+ teams and 2,800+ participants.',
+            highlights: [
+                'Built an end-to-end IoT waste management system connecting ESP32 sensor nodes with a FastAPI backend and a live Google Maps dashboard.',
+                'Implemented AI-based waste classification and dynamic route optimization, cutting projected collection costs by 35%.',
+                'Engineered RESTful APIs with MongoDB integration for real-time monitoring across 100+ bin locations with threshold-based overflow alerts.',
+                'Designed a responsive web dashboard featuring live fill-level visualization and predictive overflow analytics.'
+            ],
+            tech: ['Python', 'FastAPI', 'ESP32', 'MongoDB', 'JavaScript', 'Google Maps API'],
+            github: 'https://github.com/mdtariqueahamad/omnibintest',
+            live: 'https://omnibin.vercel.app/'
+        }
+    };
+
+    const modal = document.getElementById('projectModal');
+    const modalClose = document.getElementById('modalClose');
+    const modalCategory = document.getElementById('modalCategory');
+    const modalDate = document.getElementById('modalDate');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalSummary = document.getElementById('modalSummary');
+    const modalHighlights = document.getElementById('modalHighlights');
+    const modalTech = document.getElementById('modalTech');
+    const modalActions = document.getElementById('modalActions');
+    let lastFocusedEl = null;
+
+    function openProjectModal(key) {
+        const data = PROJECT_DATA[key];
+        if (!data || !modal) return;
+        lastFocusedEl = document.activeElement;
+
+        modalCategory.textContent = data.category;
+        modalDate.textContent = data.date;
+        modalTitle.textContent = data.title;
+        modalSummary.textContent = data.summary;
+
+        modalHighlights.innerHTML = '';
+        data.highlights.forEach(function (item) {
+            const li = document.createElement('li');
+            li.textContent = item;
+            modalHighlights.appendChild(li);
+        });
+
+        modalTech.innerHTML = '';
+        data.tech.forEach(function (tag) {
+            const span = document.createElement('span');
+            span.className = 'tech-tag';
+            span.textContent = tag;
+            modalTech.appendChild(span);
+        });
+
+        modalActions.innerHTML = '';
+        if (data.github) {
+            const gh = document.createElement('a');
+            gh.href = data.github;
+            gh.target = '_blank';
+            gh.rel = 'noopener noreferrer';
+            gh.className = 'btn btn-secondary';
+            gh.innerHTML = '<span>View Source on GitHub</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3"/></svg>';
+            modalActions.appendChild(gh);
+        }
+        if (data.live) {
+            const live = document.createElement('a');
+            live.href = data.live;
+            live.target = '_blank';
+            live.rel = 'noopener noreferrer';
+            live.className = 'btn btn-primary';
+            live.innerHTML = '<span>Open Live Demo</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>';
+            modalActions.appendChild(live);
+        }
+        if (!data.github && !data.live) {
+            const note = document.createElement('span');
+            note.className = 'private-pill';
+            note.textContent = 'Private production deployment for 200+ invited guests.';
+            modalActions.appendChild(note);
+        }
+
+        modal.classList.add('is-open');
+        modal.setAttribute('aria-hidden', 'false');
+        document.body.style.overflow = 'hidden';
+        if (modalClose) modalClose.focus();
+    }
+
+    function closeProjectModal() {
+        if (!modal || !modal.classList.contains('is-open')) return;
+        modal.classList.remove('is-open');
+        modal.setAttribute('aria-hidden', 'true');
+        document.body.style.overflow = 'auto';
+        if (lastFocusedEl && typeof lastFocusedEl.focus === 'function') {
+            lastFocusedEl.focus();
+        }
+    }
+
+    document.querySelectorAll('[data-open-modal]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            openProjectModal(btn.dataset.openModal);
+        });
+    });
+
+    if (modalClose) {
+        modalClose.addEventListener('click', closeProjectModal);
+    }
+
+    if (modal) {
+        modal.addEventListener('click', function (e) {
+            if (e.target === modal) closeProjectModal();
+        });
+    }
+
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') closeProjectModal();
+    });
+
+    /* ----------------------------------------
+       17. CLICK-TO-COPY WITH TOAST FEEDBACK
+       ---------------------------------------- */
+    const copyToast = document.getElementById('copyToast');
+    let toastTimer = null;
+
+    function showToast(text) {
+        if (!copyToast) return;
+        copyToast.textContent = text;
+        copyToast.classList.add('is-visible');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+            copyToast.classList.remove('is-visible');
+        }, 2000);
+    }
+
+    document.querySelectorAll('[data-copy]').forEach(function (btn) {
+        btn.addEventListener('click', async function () {
+            const value = btn.dataset.copy;
+            if (!value) return;
+            try {
+                await navigator.clipboard.writeText(value);
+                showToast('Copied: ' + value);
+            } catch (err) {
+                const ta = document.createElement('textarea');
+                ta.value = value;
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.select();
+                try {
+                    document.execCommand('copy');
+                    showToast('Copied: ' + value);
+                } catch (e) {
+                    showToast('Copy failed — please select manually');
+                }
+                document.body.removeChild(ta);
+            }
+        });
+    });
+
+    /* ----------------------------------------
+       18. CLEAN END OF MODULE
        ---------------------------------------- */
 })();

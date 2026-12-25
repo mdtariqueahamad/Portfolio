@@ -30,6 +30,7 @@
     --glare-color: rgba(242, 244, 248, 0.09);
 
     --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Text', sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
     --fs-hero: clamp(2.15rem, 1.1rem + 5.2vw, 3.9rem);
     --fs-title: clamp(1.85rem, 1.2rem + 2.6vw, 2.6rem);
