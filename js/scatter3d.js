@@ -346,20 +346,24 @@
                 uniform float uPointSize;
 
                 varying float vAlpha;
+                varying vec2 vModelPos;
 
                 void main() {
                     vec2 ndc = aPos * uScale + uOffset;
                     vec2 halfRes = uResolution * 0.5;
                     vec2 pxPos = ndc * halfRes;
 
-                    float alpha = 0.65;
+                    // Subtle studio falloff matching warm right-side rim & deep left shadow
+                    float bottomFade = smoothstep(-1.0, -0.66, aPos.y);
+                    float keyBias = mix(0.56, 0.86, smoothstep(-0.85, 0.68, aPos.x));
+                    float alpha = keyBias * (0.28 + 0.72 * bottomFade);
 
-                    // Hover isotropic particle scatter around cursor (tight radius, evenly distributed 360°)
+                    // Hover isotropic particle scatter around cursor
                     if (uPointerActive > 0.002) {
                         vec2 cursorPx = uPointer * halfRes;
                         vec2 diff = pxPos - cursorPx;
                         float d2 = dot(diff, diff);
-                        float sigma = 25.0;
+                        float sigma = 26.0;
                         float dome = exp(-d2 / (2.0 * sigma * sigma)) * uPointerActive;
                         if (dome > 0.002) {
                             float angle = aRand.x * 3.14159265 + aRand.y * 1.5707963;
@@ -370,34 +374,43 @@
                                 sin(uTime * 2.3 + aRand.z * 18.849)
                             ) * 1.6 * dome;
                             pxPos += isoDir * mag + drift;
-                            // Thin overlapping points cleanly while keeping visible points 100% pure white
                             if (dome > 0.24 && aRand.z < dome * 0.45) {
                                 alpha = 0.0;
                             }
                         }
                     }
 
-                    // Scroll upward scatter transition (completes cleanly by uScroll = 0.54)
+                    // Smooth upward dispersion on scroll out of hero
                     if (uScroll > 0.001) {
-                        float sp = clamp((uScroll / 0.54) * (0.92 + aRand.z * 0.45), 0.0, 1.0);
+                        float sp = clamp(uScroll * (0.9 + aRand.z * 0.42), 0.0, 1.0);
                         float ease = sp * sp * (3.0 - 2.0 * sp);
-                        pxPos.y += ease * (uResolution.y * (0.72 + aRand.z * 0.78));
-                        pxPos.x += ease * aRand.x * (uResolution.x * 0.34);
-                        alpha *= (1.0 - smoothstep(0.18, 0.54, uScroll + aRand.z * 0.08));
+                        pxPos.y += ease * (uResolution.y * (0.34 + aRand.z * 0.48));
+                        pxPos.x += ease * aRand.x * (uResolution.x * 0.16);
+                        alpha *= (1.0 - smoothstep(0.28, 0.96, uScroll + aRand.z * 0.1));
                     }
 
                     gl_Position = vec4(pxPos / halfRes, 0.0, 1.0);
                     gl_PointSize = uPointSize;
                     vAlpha = alpha;
+                    vModelPos = aPos;
                 }
             `;
 
             const fsSrc = `
                 precision mediump float;
                 varying float vAlpha;
+                varying vec2 vModelPos;
                 void main() {
                     if (vAlpha <= 0.01) discard;
-                    gl_FragColor = vec4(0.85, 0.86, 0.88, vAlpha);
+                    // Obsidian Studio palette: warm alabaster + champagne rim vs cool pewter shadow
+                    float warmRim = smoothstep(-0.18, 0.78, vModelPos.x) * smoothstep(-0.55, 0.65, vModelPos.y);
+                    float coolShadow = smoothstep(0.18, -0.82, vModelPos.x);
+                    vec3 alabaster = vec3(0.92, 0.91, 0.89);
+                    vec3 champagne = vec3(0.96, 0.88, 0.74);
+                    vec3 pewter = vec3(0.68, 0.71, 0.77);
+                    vec3 col = mix(alabaster, pewter, coolShadow * 0.45);
+                    col = mix(col, champagne, warmRim * 0.42);
+                    gl_FragColor = vec4(col, vAlpha);
                 }
             `;
 
@@ -435,11 +448,22 @@
         draw() {
             if (!this.positions) return;
 
-            const sizePx = Math.min(this.width * 1.02, this.height * 1.04);
+            const isDesktopWide = window.innerWidth > 960;
+            const aspect = this.width / Math.max(1, this.height);
+            let sizePx, offsetX, offsetY;
+
+            if (isDesktopWide) {
+                sizePx = Math.min(this.height * 1.12, this.width * 0.64);
+                offsetX = clamp(0.38 + (aspect - 1.38) * 0.09, 0.32, 0.54);
+                offsetY = -0.06;
+            } else {
+                sizePx = Math.min(this.width * 1.08, this.height * 1.18);
+                offsetX = 0.0;
+                offsetY = -0.04;
+            }
+
             const scaleX = sizePx / this.width;
             const scaleY = sizePx / this.height;
-            const offsetX = 0.0;
-            const offsetY = -0.03;
 
             // Scale drawn point count with rendered portrait area so mobile matches desktop density
             const densityScale = clamp((sizePx * sizePx) / (700 * 700), 0.28, 1.0);

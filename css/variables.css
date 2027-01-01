@@ -1,56 +1,67 @@
 /* ============================================
-   01. VARIABLES & RESET & BASE
-   Theme: Apple Editorial — Silvery White, Charcoal & Shadowing
+   DESIGN TOKENS & BASE RESET
+   Theme: Obsidian Studio — Warm Alabaster, Charcoal & Champagne Brass
    ============================================ */
 
 :root {
-    --bg-primary: #141518;
-    --bg-secondary: #1b1c20;
-    --bg-card: rgba(242, 244, 248, 0.036);
-    --bg-card-hover: rgba(242, 244, 248, 0.064);
-    --bg-glass-heavy: rgba(20, 21, 24, 0.92);
+    /* Surfaces */
+    --bg: #07080a;
+    --bg-elevated: #0c0e12;
+    --bg-surface: rgba(243, 242, 239, 0.028);
+    --bg-surface-hover: rgba(243, 242, 239, 0.052);
+    --bg-glass: rgba(9, 11, 14, 0.78);
+    --bg-drawer: rgba(10, 12, 16, 0.96);
 
-    --text-primary: #f2f4f8;
-    --text-secondary: #b6bac4;
-    --text-muted: #7a7f8a;
+    /* Text (WCAG AA+ against #07080a) */
+    --ink: #f3f2ef;
+    --ink-secondary: #a2a7b2;
+    --ink-muted: #7c8391;
+    --ink-inverse: #0a0b0e;
 
-    --ivory-bright: #f8f9fb;
-    --accent: #f2f4f8;
+    /* Accents — restrained warm champagne paired with cool slate */
+    --accent: #e5d5b7;
+    --accent-soft: rgba(229, 213, 183, 0.14);
+    --accent-glow: rgba(229, 213, 183, 0.22);
+    --accent-line: rgba(229, 213, 183, 0.38);
+    --status-live: #7ad9a8;
+    --status-live-glow: rgba(122, 217, 168, 0.45);
 
-    --border-color: rgba(242, 244, 248, 0.09);
-    --border-silver: rgba(242, 244, 248, 0.16);
-    --border-hover: rgba(242, 244, 248, 0.28);
+    /* Borders & Depth */
+    --line: rgba(243, 242, 239, 0.08);
+    --line-strong: rgba(243, 242, 239, 0.16);
+    --line-hover: rgba(243, 242, 239, 0.28);
+    --shadow-sm: 0 8px 24px rgba(0, 0, 0, 0.42);
+    --shadow-md: 0 18px 48px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+    --shadow-lg: 0 32px 84px rgba(0, 0, 0, 0.76), inset 0 1px 0 rgba(255, 255, 255, 0.1);
 
-    --shadow-card: 0 8px 28px rgba(0, 0, 0, 0.48), inset 0 1px 0 0 rgba(248, 249, 251, 0.1);
-    --shadow-card-hover: 0 14px 40px rgba(0, 0, 0, 0.62), inset 0 1px 0 0 rgba(248, 249, 251, 0.18);
-    --shadow-depth: 0 2px 3px rgba(0, 0, 0, 0.4), 0 10px 26px rgba(0, 0, 0, 0.46), 0 28px 56px rgba(0, 0, 0, 0.38);
-    --shadow-depth-hover: 0 4px 6px rgba(0, 0, 0, 0.45), 0 18px 38px rgba(0, 0, 0, 0.56), 0 42px 76px rgba(0, 0, 0, 0.48);
-    --specular-top: inset 0 1px 0 0 rgba(248, 249, 251, 0.13);
-    --specular-bottom: inset 0 -1px 0 0 rgba(0, 0, 0, 0.48);
-    --glare-color: rgba(242, 244, 248, 0.09);
+    /* Typography */
+    --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'SF Pro Text', sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, monospace;
 
-    --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Text', sans-serif;
-    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    /* Fluid Type Scale */
+    --fs-hero: clamp(2.85rem, 1.4rem + 5.2vw, 5.4rem);
+    --fs-h2: clamp(2rem, 1.25rem + 2.6vw, 3.25rem);
+    --fs-h3: clamp(1.35rem, 1.05rem + 0.9vw, 1.85rem);
+    --fs-lead: clamp(1.02rem, 0.94rem + 0.36vw, 1.22rem);
+    --fs-body: clamp(0.94rem, 0.9rem + 0.16vw, 1rem);
+    --fs-small: 0.84rem;
+    --fs-micro: 0.74rem;
 
-    --fs-hero: clamp(2.15rem, 1.1rem + 5.2vw, 3.9rem);
-    --fs-title: clamp(1.85rem, 1.2rem + 2.6vw, 2.6rem);
-    --fs-lead: clamp(1.05rem, 0.9rem + 0.6vw, 1.35rem);
-    --fs-body: clamp(0.94rem, 0.9rem + 0.15vw, 1rem);
+    /* Layout & Rhythm */
+    --container: 1220px;
+    --gutter: clamp(20px, 4.5vw, 48px);
+    --section-y: clamp(80px, 10vw, 136px);
+    --radius-sm: 10px;
+    --radius-md: 16px;
+    --radius-lg: 22px;
+    --radius-pill: 999px;
 
-    --transition-fast: 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-    --transition-medium: 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-    --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
-    --section-padding: clamp(64px, 9vw, 110px) 0;
-}
-
-/* Respect reduced-motion preferences across the site */
-@media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after {
-        animation-duration: 0.001ms !important;
-        animation-iteration-count: 1 !important;
-        transition-duration: 0.001ms !important;
-        scroll-behavior: auto !important;
-    }
+    /* Motion Curves */
+    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+    --t-fast: 0.22s var(--ease-out);
+    --t-med: 0.45s var(--ease-out);
+    --t-slow: 0.82s var(--ease-out);
 }
 
 /* Base Reset */
@@ -63,75 +74,88 @@
 html {
     scroll-behavior: smooth;
     font-size: 16px;
+    background-color: var(--bg);
+    color: var(--ink);
     scrollbar-width: thin;
-    scrollbar-color: rgba(242, 244, 248, 0.22) var(--bg-primary);
+    scrollbar-color: rgba(243, 242, 239, 0.18) var(--bg);
 }
 
 html::-webkit-scrollbar {
-    width: 6px;
+    width: 7px;
 }
 
 html::-webkit-scrollbar-track {
-    background: var(--bg-primary);
+    background: var(--bg);
 }
 
 html::-webkit-scrollbar-thumb {
-    background: rgba(242, 244, 248, 0.22);
-    border-radius: 3px;
+    background: rgba(243, 242, 239, 0.18);
+    border-radius: 4px;
 }
 
 html::-webkit-scrollbar-thumb:hover {
-    background: rgba(242, 244, 248, 0.36);
+    background: rgba(229, 213, 183, 0.36);
 }
 
 body {
-    font-family: var(--font-body);
-    background-color: var(--bg-primary);
-    color: var(--text-primary);
+    font-family: var(--font-sans);
+    font-size: var(--fs-body);
+    line-height: 1.62;
+    color: var(--ink);
+    background-color: var(--bg);
     overflow-x: hidden;
-    line-height: 1.6;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
 }
 
+body.is-locked {
+    overflow: hidden;
+}
+
 a {
-    text-decoration: none;
     color: inherit;
-    cursor: pointer;
+    text-decoration: none;
 }
 
 button {
-    cursor: pointer;
+    font: inherit;
+    color: inherit;
     border: none;
     background: none;
-    font-family: inherit;
+    cursor: pointer;
 }
 
-img {
-    max-width: 100%;
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+    outline: 2px solid var(--accent-line);
+    outline-offset: 3px;
+}
+
+img, svg {
     display: block;
+    max-width: 100%;
 }
 
-ul {
+ul, ol {
     list-style: none;
 }
 
-.container {
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: 0 clamp(16px, 4vw, 24px);
-}
-
-.accent {
-    color: var(--text-primary);
-    background: linear-gradient(135deg, #f8f9fb 0%, #9fa5b1 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-}
-
-/* Text Selection */
 ::selection {
-    background: rgba(242, 244, 248, 0.2);
-    color: #f8f9fb;
+    background: rgba(229, 213, 183, 0.24);
+    color: #fff;
+}
+
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
 }

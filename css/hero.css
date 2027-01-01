@@ -1,235 +1,287 @@
 /* ============================================
-   05. HERO SECTION
+   FULL-BLEED EDITORIAL HERO
+   Monumental left-anchored typography balanced
+   against the full-bleed 210,000-point WebGL portrait.
    ============================================ */
 
-/* Pinned Hero -> About Stage */
-.hero-stage {
-    position: relative;
-    height: 220vh;
-    background: var(--bg-primary);
-}
-
-.hero-stage-sticky {
-    position: sticky;
-    top: 0;
-    height: 100vh;
-    overflow: hidden;
-    background: var(--bg-primary);
-}
-
 .hero {
+    position: relative;
+    min-height: 100svh;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+    padding: 120px 0 64px;
+    background:
+        radial-gradient(ellipse 68% 72% at 72% 48%, rgba(229, 213, 183, 0.08) 0%, rgba(120, 134, 160, 0.03) 40%, transparent 72%),
+        radial-gradient(ellipse 52% 46% at 14% 24%, rgba(170, 185, 215, 0.045) 0%, transparent 66%),
+        #07080a;
+}
+
+/* Full-Bleed Portrait Stage (zero seam clipping) */
+.hero-portrait {
     position: absolute;
     inset: 0;
-    min-height: 100%;
-    display: flex;
-    align-items: center;
-    overflow: hidden;
-    padding: 96px 0 40px;
-    background: transparent;
-    z-index: 2;
-}
-
-.hero.is-hidden-stage {
-    pointer-events: none;
-}
-
-.scatter-char {
-    display: inline-block;
-    will-change: transform, opacity;
-}
-
-.scatter-space {
-    display: inline-block;
-    width: 0.28em;
-}
-
-.hero-scatter-block {
-    will-change: transform, opacity;
-}
-
-.hero-container {
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: 0 clamp(20px, 4vw, 32px);
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    align-items: center;
-    gap: 24px;
-    position: relative;
-    z-index: 2;
-    width: 100%;
-    min-height: calc(100vh - 136px);
-}
-
-.hero-content {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-}
-
-.hero-greeting {
-    display: inline-flex;
-    align-items: center;
-    gap: 12px;
-    font-size: 0.95rem;
-    color: var(--text-secondary);
-    letter-spacing: 1.5px;
-    text-transform: uppercase;
-}
-
-.greeting-line {
-    width: 28px;
-    height: 1px;
-    background: var(--text-muted);
-}
-
-.hero-name {
-    font-size: 3.6rem;
-    font-weight: 800;
-    line-height: 1.08;
-    letter-spacing: -1.5px;
-    color: var(--text-primary);
-    position: relative;
-    cursor: default;
-    user-select: none;
-}
-
-.hero-subtitle {
-    font-size: 1.35rem;
-    font-weight: 500;
-    color: var(--text-secondary);
-    min-height: 38px;
-    display: flex;
-    align-items: center;
-    gap: 4px;
-}
-
-.typing-text {
-    color: var(--text-primary);
-    font-weight: 600;
-}
-
-.typing-cursor {
-    color: var(--text-secondary);
-    animation: pulseGlow 1s infinite;
-}
-
-.hero-buttons {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    margin-top: 16px;
-}
-
-.hero-scroll-indicator {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin-top: 40px;
-    font-size: 0.82rem;
-    color: var(--text-muted);
-    letter-spacing: 1px;
-    text-transform: uppercase;
-}
-
-.scroll-mouse {
-    width: 20px;
-    height: 32px;
-    border: 1.5px solid rgba(242, 244, 248, 0.25);
-    border-radius: 12px;
-    position: relative;
-}
-
-.scroll-wheel {
-    width: 3px;
-    height: 6px;
-    background: var(--text-primary);
-    border-radius: 2px;
-    position: absolute;
-    top: 6px;
-    left: 50%;
-    transform: translateX(-50%);
-    animation: scrollWheel 2s infinite;
-}
-
-@keyframes scrollWheel {
-    0% { opacity: 1; transform: translateX(-50%) translateY(0); }
-    100% { opacity: 0; transform: translateX(-50%) translateY(12px); }
-}
-
-/* Half-Screen Frameless White-Point Portrait */
-.hero-portrait-half {
-    position: absolute;
-    top: 0;
-    right: 0;
-    width: 52%;
-    height: 100%;
-    pointer-events: none;
     z-index: 1;
-    background: transparent;
-    border: none;
-    box-shadow: none;
+    pointer-events: none;
+    overflow: hidden;
+    will-change: transform, opacity;
 }
 
-.hero-portrait-canvas {
+.hero-canvas {
     width: 100%;
     height: 100%;
     display: block;
-    background: transparent;
 }
 
-@media (max-width: 960px), (max-height: 679px) {
-    .hero-stage {
-        height: auto;
-    }
-    .hero-stage-sticky {
-        position: relative;
-        height: auto;
-        overflow: visible;
-    }
+/* Soft scrim blending the right-focal portrait seamlessly under left copy */
+.hero-scrim {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+        linear-gradient(
+            90deg,
+            rgba(7, 8, 10, 0.92) 0%,
+            rgba(7, 8, 10, 0.72) 32%,
+            rgba(7, 8, 10, 0.16) 56%,
+            transparent 76%
+        ),
+        linear-gradient(
+            180deg,
+            rgba(7, 8, 10, 0.44) 0%,
+            transparent 16%,
+            transparent 78%,
+            #07080a 100%
+        );
+}
+
+/* Hero Foreground Content */
+.hero-inner {
+    position: relative;
+    z-index: 3;
+    width: 100%;
+    max-width: var(--container);
+    margin: 0 auto;
+    padding: 0 var(--gutter);
+    will-change: transform, opacity;
+}
+
+.hero-copy {
+    max-width: 660px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 24px;
+}
+
+/* Availability Eyebrow */
+.hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 14px 7px 12px;
+    border-radius: var(--radius-pill);
+    background: rgba(243, 242, 239, 0.04);
+    border: 1px solid var(--line-strong);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-secondary);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+}
+
+/* Display Headline */
+.hero-title {
+    font-size: var(--fs-hero);
+    font-weight: 700;
+    line-height: 1.02;
+    letter-spacing: -0.04em;
+    color: var(--ink);
+}
+
+.hero-lead {
+    max-width: 48ch;
+    font-size: clamp(1.02rem, 0.94rem + 0.45vw, 1.24rem);
+    line-height: 1.58;
+    color: var(--ink-secondary);
+}
+
+.hero-lead strong {
+    color: var(--ink);
+    font-weight: 600;
+}
+
+/* Quick Proof Bar (Recruiter 2-second scan) */
+.hero-proof {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 22px;
+    padding-top: 2px;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--ink-muted);
+}
+
+.proof-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.proof-item strong {
+    color: var(--ink);
+    font-weight: 600;
+}
+
+.proof-sep {
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: var(--accent);
+    opacity: 0.55;
+}
+
+/* CTAs */
+.hero-ctas {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px;
+    padding-top: 6px;
+}
+
+/* Compact Social Row */
+.hero-socials {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 18px;
+    padding-top: 8px;
+}
+
+.hero-social {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    color: var(--ink-muted);
+    transition: color var(--t-fast), transform var(--t-fast);
+}
+
+.hero-social:hover {
+    color: var(--accent);
+    transform: translateY(-1px);
+}
+
+/* Bottom Scroll Cue */
+.hero-scroll {
+    position: absolute;
+    right: var(--gutter);
+    bottom: 28px;
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+}
+
+.hero-scroll-line {
+    width: 1px;
+    height: 44px;
+    background: rgba(243, 242, 239, 0.12);
+    position: relative;
+    overflow: hidden;
+}
+
+.hero-scroll-line::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--accent);
+    animation: scrollLine 2.4s var(--ease-in-out) infinite;
+}
+
+/* Mobile / Stacked Hero */
+@media (max-width: 960px) {
     .hero {
-        position: relative;
-        inset: auto;
-        min-height: 100vh;
         flex-direction: column;
         justify-content: flex-start;
-        padding: 110px 0 32px;
+        padding: 108px 0 0;
+        min-height: 100svh;
     }
-    .hero-container {
-        grid-template-columns: 1fr;
-        text-align: center;
-        gap: 24px;
-        min-height: auto;
-    }
-    .hero-content {
-        align-items: center;
-    }
-    .hero-buttons {
+    .hero-inner {
+        order: 1;
+        display: flex;
         justify-content: center;
     }
-    .hero-portrait-half {
+    .hero-copy {
+        align-items: center;
+        text-align: center;
+        gap: 20px;
+    }
+    .hero-proof,
+    .hero-ctas,
+    .hero-socials {
+        justify-content: center;
+    }
+    .hero-portrait {
         position: relative;
+        inset: auto;
+        order: 2;
         width: 100%;
-        height: 440px;
-        right: auto;
-        top: auto;
+        height: clamp(340px, 50svh, 480px);
+        margin-top: 8px;
+    }
+    .hero-scrim {
+        background:
+            linear-gradient(180deg, rgba(7, 8, 10, 0.85) 0%, transparent 24%, transparent 74%, #07080a 100%),
+            radial-gradient(ellipse 85% 75% at 50% 44%, transparent 45%, rgba(7, 8, 10, 0.65) 100%);
+    }
+    .hero-scroll {
+        display: none;
     }
 }
 
-@media (max-width: 600px) {
-    .hero-portrait-half {
-        height: 360px;
+@media (max-width: 520px) {
+    .hero-ctas {
+        width: 100%;
+        flex-direction: column;
     }
-}
-
-@media (max-width: 1024px) {
-    .hero-name {
-        font-size: 3rem;
+    .hero-ctas .btn {
+        width: 100%;
     }
-}
-
-@media (max-width: 768px) {
-    .hero-name {
-        font-size: 2.3rem;
+    .proof-sep {
+        display: none;
+    }
+    .hero-proof {
+        flex-direction: column;
+        gap: 6px;
+    }
+    .hero-badge {
+        font-size: 0.63rem;
+        letter-spacing: 0.05em;
+        padding: 6px 12px;
+        white-space: nowrap;
+    }
+    .hero-badge-loc {
+        display: none;
+    }
+    .hero-socials {
+        gap: 10px 14px;
+    }
+    .hero-social {
+        font-size: 0.71rem;
+        gap: 5px;
     }
 }
