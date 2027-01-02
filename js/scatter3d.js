@@ -26,9 +26,10 @@
         };
     }
 
-    function buildWhitePointCloud(img, maskImg) {
+    function buildWhitePointCloud(img, maskImg, maxPoints) {
         const W = SAMPLE_SIZE;
         const H = SAMPLE_SIZE;
+        const count = maxPoints || POINT_COUNT;
 
         const imgCanvas = document.createElement('canvas');
         imgCanvas.width = W;
@@ -99,11 +100,11 @@
             }
         }
 
-        const positions = new Float32Array(POINT_COUNT * 2);
-        const rands = new Float32Array(POINT_COUNT * 3);
+        const positions = new Float32Array(count * 2);
+        const rands = new Float32Array(count * 3);
         const rng = mulberry32(42071);
 
-        for (let p = 0; p < POINT_COUNT; p++) {
+        for (let p = 0; p < count; p++) {
             const target = rng() * runningSum;
 
             let lo = 0;
@@ -173,6 +174,10 @@
             this.width = 720;
             this.height = 900;
             this.dpr = 1;
+            this.hasSized = false;
+            this.canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+            this.isCompact = window.innerWidth <= 960 || !this.canHover;
+            this.maxPoints = this.isCompact ? 65000 : POINT_COUNT;
 
             // Cursor hover scatter state
             this.pointerX = 0;
@@ -206,7 +211,7 @@
             this.bindPointerEvents();
 
             this.loadImageAndMask((img, maskImg) => {
-                const cloud = buildWhitePointCloud(img, maskImg);
+                const cloud = buildWhitePointCloud(img, maskImg, this.maxPoints);
                 this.positions = cloud.positions;
                 this.rands = cloud.rands;
                 if (!this.initWebGL()) {
@@ -222,7 +227,10 @@
         }
 
         bindPointerEvents() {
+            if (!this.canHover) return;
+
             const onMove = (e) => {
+                if (e.pointerType && e.pointerType !== 'mouse') return;
                 if (this.scrollProgress > 0.85 || window.scrollY > window.innerHeight) {
                     if (this.targetPointerActive !== 0) {
                         this.targetPointerActive = 0;
@@ -361,9 +369,23 @@
         resize() {
             const parent = this.canvas.parentElement;
             const rect = parent.getBoundingClientRect();
-            this.dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-            this.width = Math.max(240, Math.round(rect.width));
-            this.height = Math.max(240, Math.round(rect.height));
+            const nextWidth = Math.max(240, Math.round(rect.width));
+            const nextHeight = Math.max(240, Math.round(rect.height));
+
+            // Ignore small mobile browser URL-bar height shifts while scrolling
+            if (
+                this.hasSized &&
+                !this.canHover &&
+                nextWidth === this.width &&
+                Math.abs(nextHeight - this.height) < 120
+            ) {
+                return;
+            }
+
+            this.hasSized = true;
+            this.dpr = Math.min(window.devicePixelRatio || 1, this.isCompact ? 1.25 : 1.5);
+            this.width = nextWidth;
+            this.height = nextHeight;
             this.canvas.width = Math.round(this.width * this.dpr);
             this.canvas.height = Math.round(this.height * this.dpr);
             if (this.gl) {
@@ -375,7 +397,7 @@
             const gl = this.canvas.getContext('webgl', {
                 alpha: true,
                 antialias: false,
-                powerPreference: 'high-performance'
+                powerPreference: this.isCompact ? 'default' : 'high-performance'
             });
             if (!gl) return false;
             this.gl = gl;
@@ -574,8 +596,9 @@
             const scaleY = sizePx / this.height;
 
             // Scale drawn point count with rendered portrait area so mobile matches desktop density
+            const actualCount = this.positions.length / 2;
             const densityScale = clamp((sizePx * sizePx) / (700 * 700), 0.28, 1.0);
-            const drawCount = Math.round(POINT_COUNT * densityScale);
+            const drawCount = Math.min(actualCount, Math.round(POINT_COUNT * densityScale));
 
             if (this.gl) {
                 const gl = this.gl;

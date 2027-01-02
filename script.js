@@ -162,6 +162,7 @@
        ---------------------------------------- */
     const progressBar = document.getElementById('progressBar');
     const siteHeader = document.getElementById('siteHeader');
+    const atmoBeams = document.querySelector('.atmo-beams');
     const heroSection = document.getElementById('home');
     const heroInner = document.getElementById('heroInner');
     const heroPortrait = document.getElementById('heroPortrait');
@@ -206,7 +207,10 @@
         const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
 
         const scrollFrac = clamp(y / maxScroll, 0, 1);
-        document.documentElement.style.setProperty('--scroll-p', scrollFrac.toFixed(4));
+        const isDesktop = window.innerWidth > 960;
+        if (atmoBeams && isDesktop) {
+            atmoBeams.style.setProperty('--scroll-p', scrollFrac.toFixed(4));
+        }
         if (progressBar) {
             progressBar.style.transform = 'scaleX(' + scrollFrac.toFixed(4) + ')';
         }
@@ -219,10 +223,9 @@
             const p = clamp(y / (h * 0.92), 0, 1);
 
             if (portrait3d) {
-                const mobile = window.innerWidth <= 960;
-                portrait3d.setScrollProgress((prefersReducedMotion || mobile) ? 0 : p);
+                portrait3d.setScrollProgress((prefersReducedMotion || !isDesktop) ? 0 : p);
             }
-            if (!prefersReducedMotion && window.innerWidth > 960) {
+            if (!prefersReducedMotion && isDesktop) {
                 if (heroInner) {
                     heroInner.style.transform = 'translate3d(0, ' + (p * -46).toFixed(1) + 'px, 0)';
                     heroInner.style.opacity = clamp(1 - p * 1.15, 0, 1).toFixed(3);

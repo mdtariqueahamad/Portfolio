@@ -21,7 +21,7 @@
         #070707;
 }
 
-/* Subtle studio edge shaft (keeps portrait backdrop dark & clean) */
+/* Subtle studio edge shaft (gradient-feathered, zero blur pass) */
 .hero-light-shaft {
     position: absolute;
     inset: -12% -10% 0 -10%;
@@ -30,13 +30,11 @@
     background:
         linear-gradient(
             118deg,
-            transparent 34%,
-            rgba(255, 208, 138, 0.028) 50%,
-            rgba(255, 87, 34, 0.025) 56%,
-            transparent 70%
+            transparent 26%,
+            rgba(255, 208, 138, 0.03) 48%,
+            rgba(255, 87, 34, 0.028) 56%,
+            transparent 76%
         );
-    filter: blur(36px);
-    mix-blend-mode: screen;
 }
 
 /* Architectural viewfinder frame — sharp-lit corners fading smoothly out along all 4 directions */
@@ -54,7 +52,6 @@
     position: absolute;
     inset: 0;
     pointer-events: none;
-    filter: drop-shadow(0 0 6px rgba(255, 112, 48, 0.42));
 }
 
 /* Top-left corner: bright tungsten origin fading left→right & top→down */
@@ -281,6 +278,8 @@ body.is-intro .hero-scroll {
 .marquee-track {
     display: flex;
     width: max-content;
+    will-change: transform;
+    transform: translate3d(0, 0, 0);
     animation: stripMarquee 26s linear infinite;
 }
 

@@ -92,17 +92,17 @@
     mask-image: radial-gradient(ellipse 72% 62% at 68% 28%, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.3) 54%, rgba(0, 0, 0, 0.1) 100%);
 }
 
-/* Volumetric Diagonal Cinema Light Beams */
+/* Volumetric Diagonal Cinema Light Beams (gradient-feathered, zero blur pass) */
 .atmo-beams {
     position: absolute;
     inset: -15%;
     overflow: hidden;
+    --scroll-p: 0;
 }
 
 .light-beam {
     position: absolute;
     pointer-events: none;
-    mix-blend-mode: screen;
     will-change: transform;
 }
 
@@ -113,24 +113,14 @@
     width: 66vw;
     height: 165vh;
     background:
-        linear-gradient(
-            90deg,
-            transparent 0%,
-            rgba(255, 196, 118, 0.045) 28%,
-            rgba(255, 128, 56, 0.07) 52%,
-            rgba(255, 196, 118, 0.035) 74%,
+        radial-gradient(
+            ellipse 48% 54% at 52% 28%,
+            rgba(255, 196, 118, 0.085) 0%,
+            rgba(255, 128, 56, 0.055) 38%,
+            rgba(255, 108, 44, 0.02) 64%,
             transparent 100%
-        ),
-        linear-gradient(
-            180deg,
-            rgba(255, 208, 138, 0.08) 0%,
-            rgba(255, 108, 44, 0.045) 42%,
-            transparent 88%
         );
     transform: rotate(22deg) translate3d(0, calc(var(--scroll-p) * -90px), 0);
-    filter: blur(62px);
-    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 26%, #000 72%, transparent 100%);
-    mask-image: linear-gradient(90deg, transparent 0%, #000 26%, #000 72%, transparent 100%);
 }
 
 /* Secondary Cold Steel-Blue Fill Shaft (left atmospheric counter-grade) */
@@ -139,16 +129,13 @@
     left: -16%;
     width: 52vw;
     height: 145vh;
-    background: linear-gradient(
-        180deg,
-        rgba(126, 164, 212, 0.12) 0%,
-        rgba(92, 130, 184, 0.05) 48%,
-        transparent 88%
+    background: radial-gradient(
+        ellipse 48% 56% at 50% 34%,
+        rgba(126, 164, 212, 0.11) 0%,
+        rgba(92, 130, 184, 0.045) 45%,
+        transparent 78%
     );
     transform: rotate(-18deg) translate3d(0, calc(var(--scroll-p) * 70px), 0);
-    filter: blur(64px);
-    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 28%, #000 72%, transparent 100%);
-    mask-image: linear-gradient(90deg, transparent 0%, #000 28%, #000 72%, transparent 100%);
 }
 
 /* Razor-Thin Anamorphic Top Rim Light */
@@ -156,15 +143,14 @@
     top: 10%;
     left: 20%;
     width: 60vw;
-    height: 176px;
+    height: 190px;
     background: radial-gradient(
-        ellipse 52% 48% at 50% 0%,
-        rgba(255, 208, 138, 0.085) 0%,
-        rgba(255, 87, 34, 0.04) 45%,
-        transparent 75%
+        ellipse 50% 48% at 50% 0%,
+        rgba(255, 208, 138, 0.08) 0%,
+        rgba(255, 87, 34, 0.038) 45%,
+        transparent 78%
     );
     transform: translate3d(calc(var(--scroll-p) * -80px), 0, 0);
-    filter: blur(24px);
 }
 
 /* Cinema-Noir Edge Vignette */
@@ -205,6 +191,7 @@ main, .site-footer {
     box-shadow: 0 0 14px rgba(255, 87, 34, 0.72);
     transform-origin: left center;
     transform: scaleX(0);
+    will-change: transform;
     z-index: 140;
     pointer-events: none;
 }
@@ -221,8 +208,8 @@ main, .site-footer {
 }
 
 @keyframes livePulse {
-    0%, 100% { opacity: 1; box-shadow: 0 0 12px var(--status-live-glow); }
-    50% { opacity: 0.45; box-shadow: 0 0 3px var(--status-live-glow); }
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.42; }
 }
 
 /* ============================================
