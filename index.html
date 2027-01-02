@@ -12,16 +12,16 @@
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 
     <title>MD Tarique Ahamad — Software Engineer &amp; AI Builder</title>
-    <meta name="description" content="MD Tarique Ahamad (mdtarique) — B.Tech CSE '28 student building AI agents, reliable backends, and interactive 3D web software. LeetCode 1834 (Top 7% globally) &amp; BGI Hackathon 2026 2nd Place.">
+    <meta name="description" content="MD Tarique Ahamad (mdtarique) — B.Tech CSE '28 student building AI agents, reliable backends, and interactive 3D web software. LeetCode 1828 (Top 7% globally) &amp; BGI Hackathon 2026 2nd Place.">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="MD Tarique Ahamad — mdtarique">
     <meta property="og:title" content="MD Tarique Ahamad — Software Engineer &amp; AI Builder">
-    <meta property="og:description" content="B.Tech CSE '28 student crafting streaming AI agents, FastAPI/MongoDB backends, and 3D web apps. LeetCode 1834 (Top 7%), BGI Hackathon 2nd Place, open to 2027 internships.">
+    <meta property="og:description" content="B.Tech CSE '28 student crafting streaming AI agents, FastAPI/MongoDB backends, and 3D web apps. LeetCode 1828 (Top 7%), BGI Hackathon 2nd Place, open to internships.">
     <meta property="og:url" content="https://mdtarique.vercel.app/">
     <meta property="og:image" content="https://mdtarique.vercel.app/photo.png">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="MD Tarique Ahamad — Software Engineer &amp; AI Builder">
-    <meta name="twitter:description" content="B.Tech CSE '28 student building AI agents, resilient APIs, and full-stack 3D web software. LeetCode 1834 (Top 7% globally).">
+    <meta name="twitter:description" content="B.Tech CSE '28 student building AI agents, resilient APIs, and full-stack 3D web software. LeetCode 1828 (Top 7% globally).">
     <meta name="twitter:image" content="https://mdtarique.vercel.app/photo.png">
 
     <script type="application/ld+json">
@@ -59,52 +59,46 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
     <!-- Subtle Global Atmosphere -->
     <div class="atmosphere" aria-hidden="true">
-        <div class="atmosphere-light" id="atmosphereLight"></div>
         <div class="atmosphere-grain"></div>
     </div>
 
     <!-- Scroll Progress Hairline -->
     <div class="progress-bar" id="progressBar" aria-hidden="true"></div>
 
-    <!-- Curtain Preloader -->
-    <div class="preloader" id="preloader" aria-hidden="true">
-        <div class="preloader-inner">
-            <div class="preloader-mark">
-                <span>MD Tarique Ahamad</span>
-            </div>
-            <div class="preloader-track">
-                <div class="preloader-fill" id="preloaderFill"></div>
-            </div>
-            <div class="preloader-meta">Portfolio &middot; 2027</div>
+    <!-- Minimal <MTA/> Wormhole Intro -->
+    <div class="wormhole-intro" id="preloader" aria-hidden="true">
+        <div class="wormhole-core">
+            <span class="wormhole-ring"></span>
+            <span class="wormhole-tag"><span class="brand-bracket">&lt;</span>MTA<span class="brand-bracket">/&gt;</span></span>
         </div>
     </div>
 
     <!-- Floating Navigation -->
     <header class="site-header" id="siteHeader">
         <div class="nav-shell">
-            <a href="#home" class="brand" aria-label="MD Tarique Ahamad — Home">
-                <span class="brand-code"><span class="brand-bracket">&lt;</span>MTA<span class="brand-bracket">/&gt;</span></span>
+            <a href="#home" class="brand-code" aria-label="MD Tarique Ahamad — Home">
+                <span class="brand-bracket">&lt;</span>MTA<span class="brand-bracket">/&gt;</span>
             </a>
 
             <nav class="nav-center" id="navCenter" aria-label="Primary navigation">
                 <span class="nav-indicator" id="navIndicator" aria-hidden="true"></span>
-                <a href="#work" class="nav-link" data-nav="work">Work</a>
                 <a href="#about" class="nav-link" data-nav="about">About</a>
+                <a href="#work" class="nav-link" data-nav="work">Work</a>
                 <a href="#stack" class="nav-link" data-nav="stack">Stack</a>
                 <a href="#credentials" class="nav-link" data-nav="credentials">Credentials</a>
                 <a href="#contact" class="nav-link" data-nav="contact">Contact</a>
             </nav>
 
             <div class="nav-actions">
-                <a href="#contact" class="nav-cta">
+                <a href="#contact" class="nav-cta flip-trigger">
                     <span class="live-dot" aria-hidden="true"></span>
-                    <span>Hire / Intern '27</span>
+                    <span data-flip>Hire/Intern</span>
                 </a>
                 <button type="button" class="menu-toggle" id="menuToggle" aria-label="Open menu" aria-expanded="false" aria-controls="mobileNav">
                     <span></span>
@@ -116,15 +110,15 @@
 
     <!-- Mobile Fullscreen Navigation -->
     <div class="mobile-nav" id="mobileNav" aria-hidden="true">
-        <ul class="mobile-nav-links">
-            <li><a href="#work" class="mobile-nav-link"><span>01</span>Selected Work</a></li>
-            <li><a href="#about" class="mobile-nav-link"><span>02</span>About &amp; Journey</a></li>
-            <li><a href="#stack" class="mobile-nav-link"><span>03</span>Technical Stack</a></li>
+        <ul>
+            <li><a href="#about" class="mobile-nav-link"><span>01</span>About</a></li>
+            <li><a href="#work" class="mobile-nav-link"><span>02</span>Selected Work</a></li>
+            <li><a href="#stack" class="mobile-nav-link"><span>03</span>Stack</a></li>
             <li><a href="#credentials" class="mobile-nav-link"><span>04</span>Credentials</a></li>
             <li><a href="#contact" class="mobile-nav-link"><span>05</span>Contact</a></li>
         </ul>
         <div class="mobile-nav-foot">
-            <p>Open to 2027 SDE &amp; AI/ML Internships &middot; Bhopal / Remote</p>
+            <p>Open to Internships</p>
             <div class="mobile-nav-socials">
                 <a href="https://github.com/mdtariqueahamad" target="_blank" rel="noopener noreferrer">GitHub</a>
                 <a href="https://www.linkedin.com/in/mdtariqueahamad" target="_blank" rel="noopener noreferrer">LinkedIn</a>
@@ -136,7 +130,7 @@
 
     <main>
         <!-- ============================================
-             HERO — FULL-BLEED EDITORIAL INTRO
+             HERO — 210k Stippled WebGL Portrait + Editorial Contrast
              ============================================ -->
         <section class="hero" id="home">
             <div class="hero-portrait" id="heroPortrait">
@@ -146,54 +140,42 @@
 
             <div class="hero-inner" id="heroInner">
                 <div class="hero-copy">
-                    <div class="hero-badge hero-enter" style="--enter-delay: 80ms">
+                    <div class="hero-badge">
                         <span class="live-dot" aria-hidden="true"></span>
-                        <span>Open to 2027 SDE &amp; AI/ML Internships<span class="hero-badge-loc"> &middot; Bhopal / Remote</span></span>
+                        <span>Open to Internships</span>
                     </div>
 
-                    <h1 class="hero-title" aria-label="MD Tarique Ahamad">
-                        <span class="mask-line" style="--enter-delay: 140ms"><span>MD Tarique</span></span>
-                        <span class="mask-line" style="--enter-delay: 240ms"><span>Ahamad</span></span>
+                    <h1 class="hero-title">
+                        <span class="line">MD Tarique</span>
+                        <span class="line">Ahamad</span>
                     </h1>
 
-                    <p class="hero-lead hero-enter" style="--enter-delay: 360ms">
-                        B.Tech CSE &rsquo;28 student building <strong>streaming AI agents</strong>, <strong>reliable backends</strong>, and interactive web software &mdash; backed by disciplined algorithmic problem solving.
-                    </p>
-
-                    <div class="hero-proof hero-enter" style="--enter-delay: 440ms">
-                        <span class="proof-item"><strong>1834</strong> LeetCode &middot; Top 7%</span>
-                        <span class="proof-sep" aria-hidden="true"></span>
-                        <span class="proof-item"><strong>2nd</strong> / 600+ Teams &middot; BGI</span>
-                        <span class="proof-sep" aria-hidden="true"></span>
-                        <span class="proof-item"><strong>200+</strong> Live App Guests</span>
-                    </div>
-
-                    <div class="hero-ctas hero-enter" style="--enter-delay: 520ms">
-                        <a href="#work" class="btn btn-primary" data-magnetic>
-                            <span>View Selected Work</span>
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                    <div class="hero-ctas">
+                        <a href="#work" class="btn btn-cream flip-trigger" data-magnetic>
+                            <span data-flip>View Selected Work</span>
+                            <svg class="arrow-diag" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
                         </a>
-                        <a href="#contact" class="btn btn-secondary" data-magnetic>
-                            <span>Start a Conversation</span>
+                        <a href="#contact" class="btn btn-secondary flip-trigger" data-magnetic>
+                            <span data-flip>Start a Conversation</span>
                         </a>
                     </div>
 
-                    <div class="hero-socials hero-enter" style="--enter-delay: 600ms">
-                        <a href="https://github.com/mdtariqueahamad" target="_blank" rel="noopener noreferrer" class="hero-social">
+                    <div class="hero-socials">
+                        <a href="https://github.com/mdtariqueahamad" target="_blank" rel="noopener noreferrer" class="hero-social flip-trigger">
                             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
-                            <span>GitHub</span>
+                            <span data-flip>GitHub</span>
                         </a>
-                        <a href="https://www.linkedin.com/in/mdtariqueahamad" target="_blank" rel="noopener noreferrer" class="hero-social">
+                        <a href="https://www.linkedin.com/in/mdtariqueahamad" target="_blank" rel="noopener noreferrer" class="hero-social flip-trigger">
                             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
-                            <span>LinkedIn</span>
+                            <span data-flip>LinkedIn</span>
                         </a>
-                        <a href="https://leetcode.com/u/mdtarique/" target="_blank" rel="noopener noreferrer" class="hero-social">
+                        <a href="https://leetcode.com/u/mdtarique/" target="_blank" rel="noopener noreferrer" class="hero-social flip-trigger">
                             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
-                            <span>LeetCode</span>
+                            <span data-flip>LeetCode</span>
                         </a>
-                        <a href="https://codeforces.com/profile/mdtariqbist" target="_blank" rel="noopener noreferrer" class="hero-social">
+                        <a href="https://codeforces.com/profile/mdtariqbist" target="_blank" rel="noopener noreferrer" class="hero-social flip-trigger">
                             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="10" width="4" height="10" rx="1"/><rect x="10" y="5" width="4" height="15" rx="1"/><rect x="17" y="13" width="4" height="7" rx="1"/></svg>
-                            <span>Codeforces</span>
+                            <span data-flip>Codeforces</span>
                         </a>
                     </div>
                 </div>
@@ -205,46 +187,99 @@
             </div>
         </section>
 
-        <!-- Kinetic Capabilities Ticker -->
+        <!-- Slim Capabilities Ticker -->
         <div class="marquee-band" aria-hidden="true">
             <div class="marquee-track">
                 <div class="marquee-group">
                     <span class="marquee-item">AI Agents &amp; Tool Calling<span class="marquee-dot"></span></span>
-                    <span class="marquee-item">Python &amp; FastAPI<span class="marquee-dot"></span></span>
-                    <span class="marquee-item">C++ &amp; Algorithms<span class="marquee-dot"></span></span>
-                    <span class="marquee-item">React &amp; Three.js<span class="marquee-dot"></span></span>
-                    <span class="marquee-item">MongoDB &amp; SQL<span class="marquee-dot"></span></span>
+                    <span class="marquee-item">C++ &amp; Python<span class="marquee-dot"></span></span>
+                    <span class="marquee-item">OpenAI SDK<span class="marquee-dot"></span></span>
                     <span class="marquee-item">REST APIs &amp; Protobuf<span class="marquee-dot"></span></span>
+                    <span class="marquee-item">MongoDB &amp; SQL<span class="marquee-dot"></span></span>
                     <span class="marquee-item">Docker &amp; Linux<span class="marquee-dot"></span></span>
+                    <span class="marquee-item">Machine Learning &amp; Pandas<span class="marquee-dot"></span></span>
                 </div>
                 <div class="marquee-group">
                     <span class="marquee-item">AI Agents &amp; Tool Calling<span class="marquee-dot"></span></span>
-                    <span class="marquee-item">Python &amp; FastAPI<span class="marquee-dot"></span></span>
-                    <span class="marquee-item">C++ &amp; Algorithms<span class="marquee-dot"></span></span>
-                    <span class="marquee-item">React &amp; Three.js<span class="marquee-dot"></span></span>
-                    <span class="marquee-item">MongoDB &amp; SQL<span class="marquee-dot"></span></span>
+                    <span class="marquee-item">C++ &amp; Python<span class="marquee-dot"></span></span>
+                    <span class="marquee-item">OpenAI SDK<span class="marquee-dot"></span></span>
                     <span class="marquee-item">REST APIs &amp; Protobuf<span class="marquee-dot"></span></span>
+                    <span class="marquee-item">MongoDB &amp; SQL<span class="marquee-dot"></span></span>
                     <span class="marquee-item">Docker &amp; Linux<span class="marquee-dot"></span></span>
+                    <span class="marquee-item">Machine Learning &amp; Pandas<span class="marquee-dot"></span></span>
                 </div>
             </div>
         </div>
 
         <!-- ============================================
-             01. SELECTED WORK (Leads immediately for recruiters)
+             01. ABOUT & METRICS
+             ============================================ -->
+        <section class="section" id="about">
+            <div class="container">
+                <div class="section-head" data-reveal>
+                    <span class="section-index">01 / About</span>
+                    <div>
+                        <h2 class="section-title">Turning hard problems into dependable software.</h2>
+                    </div>
+                </div>
+
+                <div class="about-top" data-reveal>
+                    <div class="about-copy">
+                        <p>I&rsquo;m a Computer Science student (<strong>B.Tech CSE &rsquo;28</strong> at Bansal Institute of Science and Technology, Bhopal) who started with competitive programming in C++ and grew into leading hackathon teams and shipping full-stack apps to real users.</p>
+                        <p>Whether designing a streaming CLI AI agent with live tool calling, securing a passwordless invite platform for <strong>200+ guests</strong>, or coordinating a 5-member build under a hackathon clock, I care most about clean architecture, calm error handling, and software that holds up outside a demo.</p>
+                        <p>Currently diving deeper into <strong>Machine Learning &amp; Data Analysis</strong> (Pandas, data cleaning, feature engineering) and seeking a <strong>Software Engineering or AI/ML internship</strong>.</p>
+                        <div>
+                            <a href="https://github.com/mdtariqueahamad" target="_blank" rel="noopener noreferrer" class="btn btn-ghost">
+                                <span>github.com/mdtariqueahamad</span>
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3"/></svg>
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="about-stats-row">
+                        <div class="stat-cell">
+                            <span class="stat-num" data-count="700" data-suffix="+">700+</span>
+                            <span class="stat-label">Problems Solved</span>
+                            <span class="stat-sub">500+ on LeetCode</span>
+                        </div>
+                        <div class="stat-cell">
+                            <span class="stat-num" data-count="1828">1828</span>
+                            <span class="stat-label">LeetCode Rating</span>
+                            <span class="stat-sub">Top 7% globally</span>
+                        </div>
+                        <div class="stat-cell">
+                            <span class="stat-num" data-count="8.47" data-decimals="2">8.47</span>
+                            <span class="stat-label">B.Tech CGPA</span>
+                            <span class="stat-sub">Out of 10.0</span>
+                        </div>
+                        <div class="stat-cell">
+                            <span class="stat-num">2nd</span>
+                            <span class="stat-label">BGI Hackathon</span>
+                            <span class="stat-sub">600+ teams</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="section-divider" aria-hidden="true"></div>
+
+        <!-- ============================================
+             02. SELECTED WORK — Scroll-Stacking Case Studies
              ============================================ -->
         <section class="section" id="work">
             <div class="container">
                 <div class="section-head" data-reveal>
-                    <span class="section-index">01 / Work</span>
-                    <div class="section-head-copy">
-                        <h2 class="section-title">Selected <span class="title-accent">engineering</span></h2>
+                    <span class="section-index">02 / Work</span>
+                    <div>
+                        <h2 class="section-title">Selected Work</h2>
                         <p class="section-lead">Three projects across AI tooling, privacy-first full-stack web, and IoT systems. Open any case study to inspect architecture, trade-offs, and technical outcomes.</p>
                     </div>
                 </div>
 
                 <div class="work-list">
-                    <!-- Case Study 01: Synopse -->
-                    <article class="work-card sheen-surface" data-reveal>
+                    <!-- 01: Synopse -->
+                    <article class="work-card" data-reveal>
                         <div class="work-visual" aria-hidden="true">
                             <div class="visual-top">
                                 <div class="visual-dots"><span></span><span></span><span></span></div>
@@ -261,6 +296,7 @@
                                 <span>Dec 2026</span>
                             </div>
                         </div>
+
                         <div class="work-body">
                             <div class="work-meta">
                                 <span class="work-index">Case 01 &mdash; AI Tooling</span>
@@ -281,21 +317,21 @@
                                 <span class="tag">DDGS</span>
                             </div>
                             <div class="work-actions">
-                                <button type="button" class="btn btn-secondary" data-open-drawer="synopse">
-                                    <span>Read Case Study</span>
-                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                                <button type="button" class="btn btn-cream flip-trigger" data-open-drawer="synopse">
+                                    <span data-flip>Read Case Study</span>
+                                    <svg class="arrow-diag" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
                                 </button>
                                 <div class="work-links">
-                                    <a href="https://github.com/mdtariqueahamad/synopse" target="_blank" rel="noopener noreferrer" class="icon-btn" aria-label="Synopse source on GitHub" title="View source on GitHub">
-                                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+                                    <a href="https://github.com/mdtariqueahamad/synopse" target="_blank" rel="noopener noreferrer" class="icon-btn icon-btn-cream" aria-label="Synopse source on GitHub" title="View source on GitHub">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
                                     </a>
                                 </div>
                             </div>
                         </div>
                     </article>
 
-                    <!-- Case Study 02: Wedding Invitation Platform -->
-                    <article class="work-card is-reverse sheen-surface" data-reveal>
+                    <!-- 02: Wedding Invitation Platform -->
+                    <article class="work-card is-reverse" data-reveal>
                         <div class="work-visual" aria-hidden="true">
                             <div class="visual-top">
                                 <div class="visual-dots"><span></span><span></span><span></span></div>
@@ -330,6 +366,7 @@
                                 <span>React &middot; Three.js</span>
                             </div>
                         </div>
+
                         <div class="work-body">
                             <div class="work-meta">
                                 <span class="work-index">Case 02 &mdash; Full-Stack &amp; 3D</span>
@@ -350,52 +387,56 @@
                                 <span class="tag">Vercel</span>
                             </div>
                             <div class="work-actions">
-                                <button type="button" class="btn btn-secondary" data-open-drawer="wedding">
-                                    <span>Read Case Study</span>
-                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                                <button type="button" class="btn btn-cream flip-trigger" data-open-drawer="wedding">
+                                    <span data-flip>Read Case Study</span>
+                                    <svg class="arrow-diag" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
                                 </button>
                                 <span class="work-private">Walkthrough on request</span>
                             </div>
                         </div>
                     </article>
 
-                    <!-- Case Study 03: OmniBin -->
-                    <article class="work-card sheen-surface" data-reveal>
+                    <!-- 03: OmniBin -->
+                    <article class="work-card" data-reveal>
                         <div class="work-visual" aria-hidden="true">
                             <div class="visual-top">
                                 <div class="visual-dots"><span></span><span></span><span></span></div>
                                 <span class="visual-chip">2nd Place &middot; BGI</span>
                             </div>
-                            <div class="telemetry-panel">
-                                <div class="tele-metrics">
-                                    <div class="tele-box">
-                                        <div class="tele-num tele-num-accent">-35%</div>
-                                        <div class="tele-lbl">Proj. Cost</div>
-                                    </div>
-                                    <div class="tele-box">
-                                        <div class="tele-num">100+</div>
-                                        <div class="tele-lbl">Bin Nodes</div>
-                                    </div>
-                                    <div class="tele-box">
-                                        <div class="tele-num">5</div>
-                                        <div class="tele-lbl">Devs Led</div>
-                                    </div>
+                            <div class="omni-canvas">
+                                <div class="omni-radar">
+                                    <svg class="omni-radar-svg" viewBox="0 0 340 128" fill="none" aria-hidden="true">
+                                        <defs>
+                                            <linearGradient id="omniRouteGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                                                <stop offset="0%" stop-color="#e5d5b7"/>
+                                                <stop offset="50%" stop-color="#d97848"/>
+                                                <stop offset="100%" stop-color="#e5d5b7"/>
+                                            </linearGradient>
+                                        </defs>
+                                        <circle class="omni-ring" cx="170" cy="64" r="24"/>
+                                        <circle class="omni-ring" cx="170" cy="64" r="46"/>
+                                        <circle class="omni-ring" cx="170" cy="64" r="68"/>
+                                        <circle class="omni-ring-pulse" cx="170" cy="64" r="46"/>
+                                        <path class="omni-route" d="M46 86 C86 30, 128 96, 170 64 C212 32, 254 90, 294 42"/>
+                                        <circle class="omni-node" cx="46" cy="86" r="5"/>
+                                        <circle class="omni-node" cx="114" cy="68" r="4"/>
+                                        <circle class="omni-node-hub" cx="170" cy="64" r="6.5"/>
+                                        <circle class="omni-node" cx="232" cy="58" r="4"/>
+                                        <circle class="omni-node" cx="294" cy="42" r="5"/>
+                                    </svg>
                                 </div>
-                                <div class="tele-bars">
-                                    <div class="tele-bar-row">
-                                        <span>Zone A</span>
-                                        <div class="tele-track"><div class="tele-fill tele-fill-high" style="width: 88%"></div></div>
-                                        <span>88%</span>
+                                <div class="omni-pipeline">
+                                    <div class="omni-stage">
+                                        <span class="omni-stage-title">ESP32</span>
+                                        <span class="omni-stage-sub">Sensor Nodes</span>
                                     </div>
-                                    <div class="tele-bar-row">
-                                        <span>Zone B</span>
-                                        <div class="tele-track"><div class="tele-fill" style="width: 54%"></div></div>
-                                        <span>54%</span>
+                                    <div class="omni-stage">
+                                        <span class="omni-stage-title">FastAPI</span>
+                                        <span class="omni-stage-sub">REST &amp; AI Routing</span>
                                     </div>
-                                    <div class="tele-bar-row">
-                                        <span>Zone C</span>
-                                        <div class="tele-track"><div class="tele-fill" style="width: 32%"></div></div>
-                                        <span>32%</span>
+                                    <div class="omni-stage">
+                                        <span class="omni-stage-title">Maps UI</span>
+                                        <span class="omni-stage-sub">Live Dashboard</span>
                                     </div>
                                 </div>
                             </div>
@@ -404,6 +445,7 @@
                                 <span>May 2026</span>
                             </div>
                         </div>
+
                         <div class="work-body">
                             <div class="work-meta">
                                 <span class="work-index">Case 03 &mdash; IoT &amp; Systems</span>
@@ -412,9 +454,9 @@
                             <h3 class="work-title">OmniBin</h3>
                             <p class="work-summary">Smart waste management platform built as a 5-member team lead &mdash; winning 2nd Place out of 600+ teams at BGI Hackathon 2026. Connects ESP32 sensor nodes with a FastAPI backend and live route-optimization map.</p>
                             <ul class="work-highlights">
-                                <li>AI-based waste classification paired with dynamic route optimization, cutting projected collection costs by 35%.</li>
-                                <li>FastAPI + MongoDB REST APIs monitoring 100+ bin locations with threshold-based overflow alerts.</li>
-                                <li>Responsive Google Maps dashboard with live fill-level visualization and overflow analytics.</li>
+                                <li>Connects ESP32 sensor nodes with a FastAPI backend and a live Google Maps dashboard.</li>
+                                <li>Pairs AI-based waste classification with dynamic route optimization for smart collection.</li>
+                                <li>RESTful MongoDB APIs with real-time fill-level visualization and overflow alerts.</li>
                             </ul>
                             <div class="work-tags">
                                 <span class="tag">Python</span>
@@ -425,16 +467,16 @@
                                 <span class="tag">Google Maps API</span>
                             </div>
                             <div class="work-actions">
-                                <button type="button" class="btn btn-secondary" data-open-drawer="omnibin">
-                                    <span>Read Case Study</span>
-                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                                <button type="button" class="btn btn-cream flip-trigger" data-open-drawer="omnibin">
+                                    <span data-flip>Read Case Study</span>
+                                    <svg class="arrow-diag" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
                                 </button>
                                 <div class="work-links">
-                                    <a href="https://github.com/mdtariqueahamad/omnibintest" target="_blank" rel="noopener noreferrer" class="icon-btn" aria-label="OmniBin source on GitHub" title="View source on GitHub">
-                                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+                                    <a href="https://github.com/mdtariqueahamad/omnibintest" target="_blank" rel="noopener noreferrer" class="icon-btn icon-btn-cream" aria-label="OmniBin source on GitHub" title="View source on GitHub">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
                                     </a>
-                                    <a href="https://omnibin.vercel.app/" target="_blank" rel="noopener noreferrer" class="icon-btn" aria-label="OmniBin live demo" title="Open live demo">
-                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3"/></svg>
+                                    <a href="https://omnibin.vercel.app/" target="_blank" rel="noopener noreferrer" class="icon-btn icon-btn-cream" aria-label="OmniBin live demo" title="Open live demo">
+                                        <svg class="arrow-diag" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M7 17L17 7M7 7h10v10"/></svg>
                                     </a>
                                 </div>
                             </div>
@@ -447,208 +489,156 @@
         <div class="section-divider" aria-hidden="true"></div>
 
         <!-- ============================================
-             02. ABOUT & MOMENTUM
-             ============================================ -->
-        <section class="section" id="about">
-            <div class="container">
-                <div class="section-head" data-reveal>
-                    <span class="section-index">02 / About</span>
-                    <div class="section-head-copy">
-                        <h2 class="section-title">Turning hard problems into <span class="title-accent">dependable</span> software.</h2>
-                    </div>
-                </div>
-
-                <div class="about-grid">
-                    <div class="about-copy" data-reveal>
-                        <p>
-                            I'm a Computer Science student (<strong>B.Tech CSE &rsquo;28</strong> at Bansal Institute of Science and Technology, Bhopal) who started with competitive programming in C++ and grew into leading hackathon teams and shipping full-stack apps to real users.
-                        </p>
-                        <p>
-                            Whether I'm designing a streaming CLI AI agent with live tool calling, securing a passwordless invite platform for <strong>200+ guests</strong>, or coordinating a 5-member build under a hackathon clock, I care most about clean architecture, calm error handling, and software that holds up outside a demo.
-                        </p>
-                        <p>
-                            Right now, I'm going deeper into <strong>Machine Learning &amp; Data Analysis</strong> &mdash; working with Pandas, data cleaning, and feature engineering &mdash; and looking for a <strong>2027 Software Engineering or AI/ML internship</strong> where I can ship alongside experienced engineers.
-                        </p>
-                        <div>
-                            <a href="https://github.com/mdtariqueahamad" target="_blank" rel="noopener noreferrer" class="btn btn-ghost">
-                                <span>github.com/mdtariqueahamad</span>
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3"/></svg>
-                            </a>
-                        </div>
-                    </div>
-
-                    <div class="about-metrics" data-reveal style="--delay: 100ms">
-                        <div class="metric-card sheen-surface">
-                            <div class="metric-val" data-count="700" data-suffix="+">700+</div>
-                            <div class="metric-label">Problems Solved</div>
-                            <div class="metric-sub">500+ on LeetCode</div>
-                        </div>
-                        <div class="metric-card sheen-surface">
-                            <div class="metric-val metric-val-accent" data-count="1834">1834</div>
-                            <div class="metric-label">LeetCode Rating</div>
-                            <div class="metric-sub">Top 7% globally</div>
-                        </div>
-                        <div class="metric-card sheen-surface">
-                            <div class="metric-val" data-count="8.47" data-decimals="2">8.47</div>
-                            <div class="metric-label">B.Tech CGPA</div>
-                            <div class="metric-sub">Out of 10.0</div>
-                        </div>
-                        <div class="metric-card sheen-surface">
-                            <div class="metric-val metric-val-accent">2nd</div>
-                            <div class="metric-label">BGI Hackathon</div>
-                            <div class="metric-sub">600+ teams &middot; 2,800+ devs</div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Compact Timeline Strip -->
-                <div class="journey-strip" data-reveal style="--delay: 140ms">
-                    <div class="journey-item">
-                        <span class="journey-year">2024</span>
-                        <span class="journey-title">Started B.Tech CSE</span>
-                        <span class="journey-note">Core CS foundations in C++, DSA, OOP, and Operating Systems.</span>
-                    </div>
-                    <div class="journey-item">
-                        <span class="journey-year">2025</span>
-                        <span class="journey-title">IIT Bombay Finalist</span>
-                        <span class="journey-note">Reached CODECODE national finals &amp; earned Infosys C++ credential.</span>
-                    </div>
-                    <div class="journey-item">
-                        <span class="journey-year">May 2026</span>
-                        <span class="journey-title">Led OmniBin to 2nd</span>
-                        <span class="journey-note">Shipped IoT + FastAPI platform with 5 devs against 600+ teams.</span>
-                    </div>
-                    <div class="journey-item">
-                        <span class="journey-year">Dec 2026</span>
-                        <span class="journey-title">AI Agents &amp; Shipping</span>
-                        <span class="journey-note">Built Synopse CLI agent &amp; completed Hugging Face + HackerRank certs.</span>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <div class="section-divider" aria-hidden="true"></div>
-
-        <!-- ============================================
-             03. TECHNICAL STACK MATRIX
+             03. TECHNICAL STACK
              ============================================ -->
         <section class="section" id="stack">
             <div class="container">
                 <div class="section-head" data-reveal>
                     <span class="section-index">03 / Stack</span>
-                    <div class="section-head-copy">
-                        <h2 class="section-title">Tools I <span class="title-accent">actually</span> ship with</h2>
-                        <p class="section-lead">Grouped by layer &mdash; pairing core CS fundamentals with the languages, frameworks, and infrastructure behind my projects.</p>
+                    <div>
+                        <h2 class="section-title">Tools I actually ship with</h2>
+                        <p class="section-lead">Grouped by layer for quick scanning across languages, frameworks, storage, tools, and core fundamentals.</p>
                     </div>
                 </div>
 
                 <div class="stack-table" data-reveal>
+                    <!-- 01 -->
                     <div class="stack-row">
                         <span class="stack-num">01</span>
                         <div>
                             <span class="stack-name">Languages</span>
-                            <span class="stack-sub">Systems, backend &amp; web</span>
+                            <span class="stack-sub">Core programming</span>
                         </div>
                         <div class="stack-items">
                             <span class="stack-pill">C++</span>
                             <span class="stack-pill">Python</span>
-                            <span class="stack-pill">C</span>
-                            <span class="stack-pill">JavaScript</span>
                         </div>
                     </div>
 
+                    <!-- 02 -->
                     <div class="stack-row">
                         <span class="stack-num">02</span>
                         <div>
-                            <span class="stack-name">AI &amp; Backend</span>
-                            <span class="stack-sub">Agents, APIs &amp; serialization</span>
+                            <span class="stack-name">Frameworks &amp; Tech</span>
+                            <span class="stack-sub">SDKs, APIs &amp; serialization</span>
                         </div>
                         <div class="stack-items">
                             <span class="stack-pill">OpenAI SDK</span>
-                            <span class="stack-pill">FastAPI</span>
                             <span class="stack-pill">REST APIs</span>
-                            <span class="stack-pill">JSON Schema</span>
-                            <span class="stack-pill">Protocol Buffers (Protobuf)</span>
-                        </div>
-                    </div>
-
-                    <div class="stack-row">
-                        <span class="stack-num">03</span>
-                        <div>
-                            <span class="stack-name">Web, 3D &amp; Mobile</span>
-                            <span class="stack-sub">Interfaces &amp; cross-platform</span>
-                        </div>
-                        <div class="stack-items">
-                            <span class="stack-pill">React</span>
-                            <span class="stack-pill">Three.js</span>
-                            <span class="stack-pill">Tailwind CSS</span>
+                            <span class="stack-pill">Protocol Buffers</span>
                             <span class="stack-pill">Capacitor</span>
                         </div>
                     </div>
 
+                    <!-- 03 -->
+                    <div class="stack-row">
+                        <span class="stack-num">03</span>
+                        <div>
+                            <span class="stack-name">Databases &amp; Storage</span>
+                            <span class="stack-sub">NoSQL &amp; relational data</span>
+                        </div>
+                        <div class="stack-items">
+                            <span class="stack-pill">MongoDB</span>
+                            <span class="stack-pill">MongoDB Atlas</span>
+                            <span class="stack-pill">SQL</span>
+                        </div>
+                    </div>
+
+                    <!-- 04 -->
                     <div class="stack-row">
                         <span class="stack-num">04</span>
                         <div>
-                            <span class="stack-name">Data &amp; Tooling</span>
-                            <span class="stack-sub">Storage, infra &amp; workflow</span>
+                            <span class="stack-name">Developer Tools</span>
+                            <span class="stack-sub">Workflow &amp; environment</span>
                         </div>
                         <div class="stack-items">
-                            <span class="stack-pill">MongoDB (Atlas)</span>
-                            <span class="stack-pill">SQL (MySQL)</span>
+                            <span class="stack-pill">Git</span>
+                            <span class="stack-pill">GitHub</span>
                             <span class="stack-pill">Docker</span>
                             <span class="stack-pill">Linux</span>
-                            <span class="stack-pill">Git &amp; GitHub</span>
-                            <span class="stack-pill">Vercel</span>
                             <span class="stack-pill">VS Code</span>
                         </div>
                     </div>
 
+                    <!-- 05 -->
                     <div class="stack-row">
                         <span class="stack-num">05</span>
                         <div>
-                            <span class="stack-name">Core Foundations</span>
-                            <span class="stack-sub">Problem solving &amp; design</span>
+                            <span class="stack-name">Core Competencies</span>
+                            <span class="stack-sub">CS &amp; engineering foundations</span>
                         </div>
                         <div class="stack-items">
                             <span class="stack-pill">Data Structures &amp; Algorithms</span>
                             <span class="stack-pill">Object-Oriented Programming</span>
                             <span class="stack-pill">AI Agents &amp; Tool Calling</span>
                             <span class="stack-pill">API Integration</span>
+                            <span class="stack-pill">Database Management System</span>
+                            <span class="stack-pill">Operating System</span>
                         </div>
                     </div>
 
-                    <div class="stack-row">
+                    <!-- 06 -->
+                    <div class="stack-row stack-row-exploring">
                         <span class="stack-num">06</span>
                         <div>
                             <span class="stack-name">Currently Exploring</span>
-                            <span class="stack-sub">Active learning focus</span>
+                            <span class="stack-sub">Active learning journey</span>
                         </div>
-                        <div class="stack-items">
-                            <span class="stack-pill stack-pill-muted">Machine Learning</span>
-                            <span class="stack-pill stack-pill-muted">Data Analysis</span>
-                            <span class="stack-pill stack-pill-muted">Pandas</span>
-                            <span class="stack-pill stack-pill-muted">Data Cleaning</span>
-                            <span class="stack-pill stack-pill-muted">Feature Engineering</span>
-                            <span class="stack-pill stack-pill-muted">Data Collection</span>
+                        <div class="stack-exploring-content">
+                            <div class="stack-items">
+                                <span class="stack-pill stack-pill-muted">Machine Learning</span>
+                                <span class="stack-pill stack-pill-muted">AI &amp; ML</span>
+                                <span class="stack-pill stack-pill-muted">Pandas</span>
+                            </div>
+                            <p class="stack-exploring-note">Learning Machine Learning step by step &mdash; from data gathering and cleaning through exploratory analysis with Pandas, feature engineering, and model building.</p>
+                            <a href="https://github.com/mdtariqueahamad/Exploring-ML" target="_blank" rel="noopener noreferrer" class="btn btn-ghost">
+                                <span>github.com/mdtariqueahamad/Exploring-ML</span>
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M7 7h10v10"/></svg>
+                            </a>
                         </div>
                     </div>
                 </div>
 
-                <!-- Competitive Programming Callout -->
-                <div class="cp-bar sheen-surface" data-reveal style="--delay: 80ms">
-                    <div class="cp-bar-copy">
-                        <h3>Competitive Programming Practice</h3>
-                        <p>Consistent weekly contests and daily algorithmic practice in C++ across LeetCode and Codeforces.</p>
+                <!-- Competitive Programming & DSA Spotlight -->
+                <div class="cp-bar" data-reveal style="--delay: 80ms">
+                    <div class="cp-bar-head">
+                        <div>
+                            <h3>Competitive Programming &amp; DSA</h3>
+                            <p>Daily C++ problem solving and weekly contests on LeetCode, while beginning competitive programming on Codeforces.</p>
+                        </div>
+                        <div class="cp-bar-links">
+                            <a href="https://leetcode.com/u/mdtarique/" target="_blank" rel="noopener noreferrer" class="btn btn-cream flip-trigger">
+                                <span data-flip>LeetCode</span>
+                                <svg class="arrow-diag" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M7 7h10v10"/></svg>
+                            </a>
+                            <a href="https://codeforces.com/profile/mdtariqbist" target="_blank" rel="noopener noreferrer" class="btn btn-cream flip-trigger">
+                                <span data-flip>Codeforces</span>
+                                <svg class="arrow-diag" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M7 7h10v10"/></svg>
+                            </a>
+                        </div>
                     </div>
-                    <div class="cp-bar-links">
-                        <a href="https://leetcode.com/u/mdtarique/" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
-                            <span>LeetCode Profile</span>
-                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3"/></svg>
-                        </a>
-                        <a href="https://codeforces.com/profile/mdtariqbist" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
-                            <span>Codeforces</span>
-                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3"/></svg>
-                        </a>
+
+                    <div class="cp-stats-grid">
+                        <div class="cp-stat-box">
+                            <div class="cp-stat-num" data-count="1828">1828</div>
+                            <div class="cp-stat-label">LeetCode Rating</div>
+                            <div class="cp-stat-note">Top 7% Globally</div>
+                        </div>
+                        <div class="cp-stat-box">
+                            <div class="cp-stat-num" data-count="692">692</div>
+                            <div class="cp-stat-label">Codeforces Rating</div>
+                            <div class="cp-stat-note">Getting started in C++</div>
+                        </div>
+                        <div class="cp-stat-box">
+                            <div class="cp-stat-num" data-count="500" data-suffix="+">500+</div>
+                            <div class="cp-stat-label">LeetCode Solved</div>
+                            <div class="cp-stat-note">Daily practice &amp; weekly contests</div>
+                        </div>
+                        <div class="cp-stat-box">
+                            <div class="cp-stat-num" data-count="700" data-suffix="+">700+</div>
+                            <div class="cp-stat-label">Total Solved</div>
+                            <div class="cp-stat-note">Across coding platforms</div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -657,22 +647,21 @@
         <div class="section-divider" aria-hidden="true"></div>
 
         <!-- ============================================
-             04. RECOGNITION, CERTIFICATIONS & EDUCATION
+             04. CREDENTIALS — Awards, Certs & Full Education
              ============================================ -->
         <section class="section" id="credentials">
             <div class="container">
                 <div class="section-head" data-reveal>
                     <span class="section-index">04 / Credentials</span>
-                    <div class="section-head-copy">
-                        <h2 class="section-title">Recognition &amp; <span class="title-accent">foundations</span></h2>
+                    <div>
+                        <h2 class="section-title">Recognition &amp; Foundations</h2>
                         <p class="section-lead">Hackathon results, national competition finals, verified certifications, and academic track record.</p>
                     </div>
                 </div>
 
-                <!-- Awards Row -->
-                <div class="cred-label" data-reveal>Honors &amp; Competitions</div>
+                <span class="sub-label" data-reveal>Honors &amp; Competitions</span>
                 <div class="awards-row" data-reveal>
-                    <article class="award-tile award-tile-featured sheen-surface">
+                    <article class="award-tile">
                         <div class="award-head">
                             <span class="award-tag">2nd Place &middot; Team Lead</span>
                             <span class="award-year">2026</span>
@@ -681,7 +670,7 @@
                         <p>Led a 5-member team to architect and ship the <strong>OmniBin IoT platform</strong>, placing 2nd out of <strong>600+ teams</strong> and <strong>2,800+ participants</strong>.</p>
                     </article>
 
-                    <article class="award-tile sheen-surface">
+                    <article class="award-tile">
                         <div class="award-head">
                             <span class="award-tag">National Finalist</span>
                             <span class="award-year">2025</span>
@@ -690,20 +679,19 @@
                         <p>Advanced to the national finals among top student teams in a premier coding competition hosted at IIT Bombay.</p>
                     </article>
 
-                    <article class="award-tile sheen-surface">
+                    <article class="award-tile">
                         <div class="award-head">
                             <span class="award-tag">Top 7% Globally</span>
                             <span class="award-year">Ongoing</span>
                         </div>
-                        <h4>LeetCode Contest Rating 1834</h4>
+                        <h4>LeetCode Contest Rating 1828</h4>
                         <p>Consistent weekly contest performance backed by sustained problem solving across algorithmic topics in C++.</p>
                     </article>
                 </div>
 
-                <!-- Certifications + Education Split -->
                 <div class="cred-split">
                     <div data-reveal>
-                        <div class="cred-label">Certifications</div>
+                        <span class="sub-label">Certifications</span>
                         <div class="certs-list">
                             <div class="cert-row">
                                 <div class="cert-main">
@@ -719,7 +707,7 @@
                                     <span class="cert-org">HackerRank &middot; Role Certification</span>
                                     <button type="button" class="cert-copy" data-copy="3AA5C1EE6FBB" title="Click to copy credential ID">
                                         <span>ID: 3AA5C1EE6FBB</span>
-                                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                                        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
                                     </button>
                                 </div>
                                 <span class="cert-date">Dec 2026</span>
@@ -743,10 +731,10 @@
                         </div>
                     </div>
 
-                    <div data-reveal style="--delay: 100ms">
-                        <div class="cred-label">Education</div>
+                    <div data-reveal style="--delay: 80ms">
+                        <span class="sub-label">Education</span>
                         <div class="edu-stack">
-                            <div class="edu-item edu-item-primary sheen-surface">
+                            <div class="edu-item edu-item-primary">
                                 <div class="edu-top">
                                     <span class="edu-span">2024 &mdash; 2028</span>
                                     <span class="edu-score">CGPA 8.47 / 10</span>
@@ -761,8 +749,8 @@
                                 </div>
                             </div>
 
-                            <div class="edu-item edu-compact sheen-surface">
-                                <div class="edu-compact-info">
+                            <div class="edu-item edu-compact">
+                                <div>
                                     <h4>Higher Secondary (Class XII)</h4>
                                     <p class="edu-school">SBS Inter College, Japla</p>
                                 </div>
@@ -772,8 +760,8 @@
                                 </div>
                             </div>
 
-                            <div class="edu-item edu-compact sheen-surface">
-                                <div class="edu-compact-info">
+                            <div class="edu-item edu-compact">
+                                <div>
                                     <h4>Secondary (Class X)</h4>
                                     <p class="edu-school">HSV Higher Secondary School, Japla</p>
                                 </div>
@@ -791,20 +779,20 @@
         <div class="section-divider" aria-hidden="true"></div>
 
         <!-- ============================================
-             05. CONTACT
+             05. CONTACT — Floating-Label Form + Direct Info
              ============================================ -->
-        <section class="section contact-section" id="contact">
+        <section class="section" id="contact">
             <div class="container">
                 <div class="section-head" data-reveal>
                     <span class="section-index">05 / Contact</span>
-                    <div class="section-head-copy">
-                        <h2 class="section-title">Let&rsquo;s build something <span class="title-accent">together.</span></h2>
-                        <p class="section-lead">Open to 2027 Software Engineering &amp; AI/ML internships, collaborations, and thoughtful engineering conversations.</p>
+                    <div>
+                        <h2 class="section-title">Let&rsquo;s build something together.</h2>
+                        <p class="section-lead">Open to internships, collaborations, and thoughtful engineering conversations.</p>
                     </div>
                 </div>
 
                 <div class="contact-grid">
-                    <form class="contact-form sheen-surface" id="contactForm" novalidate data-reveal>
+                    <form class="contact-form" id="contactForm" novalidate data-reveal>
                         <div class="field">
                             <input type="text" id="formName" name="name" class="field-input" placeholder=" " required minlength="2">
                             <label for="formName" class="field-label">Your Name</label>
@@ -821,67 +809,67 @@
                             <span class="field-bar" aria-hidden="true"></span>
                         </div>
                         <input type="text" id="formHoney" name="_honey" tabindex="-1" autocomplete="off" style="display:none">
-                        <button type="submit" class="btn btn-primary contact-submit">
+                        <button type="submit" class="btn btn-cream contact-submit flip-trigger">
                             <span>Send Message</span>
-                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                            <svg class="arrow-diag" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
                         </button>
                         <p class="form-status" id="formStatus" aria-live="polite"></p>
                     </form>
 
-                    <div class="contact-aside" data-reveal style="--delay: 100ms">
-                        <div class="contact-card sheen-surface">
+                    <div class="contact-aside" data-reveal style="--delay: 80ms">
+                        <div class="contact-card">
                             <div class="contact-card-meta">
-                                <span>Direct Email</span>
+                                <span>Email</span>
                                 <a href="mailto:mdtariqbist@gmail.com">mdtariqbist@gmail.com</a>
                             </div>
-                            <button type="button" class="icon-btn" data-copy="mdtariqbist@gmail.com" aria-label="Copy email address" title="Copy email">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-                            </button>
+                            <a href="mailto:mdtariqbist@gmail.com" class="icon-btn icon-btn-cream" aria-label="Send email to mdtariqbist@gmail.com" title="Open in email app">
+                                <svg class="arrow-diag" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M7 17L17 7M7 7h10v10"/></svg>
+                            </a>
                         </div>
 
-                        <div class="contact-card sheen-surface">
+                        <div class="contact-card">
                             <div class="contact-card-meta">
                                 <span>Location</span>
-                                <p>Bhopal, India &middot; Open to Remote</p>
+                                <p>Bhopal, India</p>
                             </div>
                             <span class="live-dot" aria-hidden="true"></span>
                         </div>
 
-                        <div class="contact-card sheen-surface">
+                        <div class="contact-card">
                             <div class="contact-card-meta">
-                                <span>Availability</span>
-                                <p>SDE &amp; AI/ML Internships &middot; 2027</p>
+                                <span>Work Mode</span>
+                                <p>Hybrid</p>
                             </div>
                         </div>
 
                         <div class="social-grid">
-                            <a href="https://github.com/mdtariqueahamad" target="_blank" rel="noopener noreferrer" class="social-tile sheen-surface">
+                            <a href="https://github.com/mdtariqueahamad" target="_blank" rel="noopener noreferrer" class="social-tile flip-trigger">
                                 <span class="social-tile-left">
-                                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
-                                    <span>GitHub</span>
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+                                    <span data-flip>GitHub</span>
                                 </span>
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M7 7h10v10"/></svg>
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M7 7h10v10"/></svg>
                             </a>
-                            <a href="https://www.linkedin.com/in/mdtariqueahamad" target="_blank" rel="noopener noreferrer" class="social-tile sheen-surface">
+                            <a href="https://www.linkedin.com/in/mdtariqueahamad" target="_blank" rel="noopener noreferrer" class="social-tile flip-trigger">
                                 <span class="social-tile-left">
-                                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
-                                    <span>LinkedIn</span>
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
+                                    <span data-flip>LinkedIn</span>
                                 </span>
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M7 7h10v10"/></svg>
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M7 7h10v10"/></svg>
                             </a>
-                            <a href="https://leetcode.com/u/mdtarique/" target="_blank" rel="noopener noreferrer" class="social-tile sheen-surface">
+                            <a href="https://leetcode.com/u/mdtarique/" target="_blank" rel="noopener noreferrer" class="social-tile flip-trigger">
                                 <span class="social-tile-left">
-                                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
-                                    <span>LeetCode</span>
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+                                    <span data-flip>LeetCode</span>
                                 </span>
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M7 7h10v10"/></svg>
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M7 7h10v10"/></svg>
                             </a>
-                            <a href="https://codeforces.com/profile/mdtariqbist" target="_blank" rel="noopener noreferrer" class="social-tile sheen-surface">
+                            <a href="https://codeforces.com/profile/mdtariqbist" target="_blank" rel="noopener noreferrer" class="social-tile flip-trigger">
                                 <span class="social-tile-left">
-                                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="10" width="4" height="10" rx="1"/><rect x="10" y="5" width="4" height="15" rx="1"/><rect x="17" y="13" width="4" height="7" rx="1"/></svg>
-                                    <span>Codeforces</span>
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="10" width="4" height="10" rx="1"/><rect x="10" y="5" width="4" height="15" rx="1"/><rect x="17" y="13" width="4" height="7" rx="1"/></svg>
+                                    <span data-flip>Codeforces</span>
                                 </span>
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M7 7h10v10"/></svg>
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M7 7h10v10"/></svg>
                             </a>
                         </div>
                     </div>
@@ -890,24 +878,35 @@
         </section>
     </main>
 
-    <!-- Footer -->
+    <!-- Elevated Footer — Whisper-Soft Horizon Glow + Numbered Hairline Nav -->
     <footer class="site-footer">
-        <div class="container footer-row">
-            <div class="footer-brand">
-                <span class="brand-code"><span class="brand-bracket">&lt;</span>MTA<span class="brand-bracket">/&gt;</span></span>
+        <div class="footer-glow" aria-hidden="true"></div>
+        <div class="container footer-inner">
+            <div class="footer-top">
+                <div>
+                    <a href="#home" class="brand-code" aria-label="Back to top">
+                        <span class="brand-bracket">&lt;</span>MTA<span class="brand-bracket">/&gt;</span>
+                    </a>
+                    <h2 class="footer-headline">Open to thoughtful engineering work.</h2>
+                    <a href="mailto:mdtariqbist@gmail.com" class="footer-email">mdtariqbist@gmail.com</a>
+                </div>
+
+                <nav class="footer-nav" aria-label="Footer navigation">
+                    <a href="#about" class="footer-nav-link"><span>About</span><span class="footer-nav-num">01</span></a>
+                    <a href="#work" class="footer-nav-link"><span>Work</span><span class="footer-nav-num">02</span></a>
+                    <a href="#stack" class="footer-nav-link"><span>Stack</span><span class="footer-nav-num">03</span></a>
+                    <a href="#credentials" class="footer-nav-link"><span>Credentials</span><span class="footer-nav-num">04</span></a>
+                    <a href="#contact" class="footer-nav-link"><span>Contact</span><span class="footer-nav-num">05</span></a>
+                </nav>
+            </div>
+
+            <div class="footer-bottom">
                 <span>&copy; 2027 MD Tarique Ahamad</span>
+                <a href="#home" class="btn btn-cream to-top flip-trigger" aria-label="Back to top">
+                    <span data-flip>Back to Top</span>
+                    <svg class="arrow-up" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 15l-6-6-6 6"/></svg>
+                </a>
             </div>
-            <div class="footer-nav">
-                <a href="#work">Work</a>
-                <a href="#about">About</a>
-                <a href="#stack">Stack</a>
-                <a href="#credentials">Credentials</a>
-                <a href="#contact">Contact</a>
-            </div>
-            <a href="#home" class="to-top" id="toTop" aria-label="Back to top">
-                <span>Top</span>
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 15l-6-6-6 6"/></svg>
-            </a>
         </div>
     </footer>
 
@@ -920,13 +919,11 @@
                 <span id="drawerDate"></span>
             </div>
             <button type="button" class="drawer-close" id="drawerClose" aria-label="Close case study">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
             </button>
         </div>
         <div class="drawer-scroll" id="drawerScroll">
-            <div>
-                <h3 class="drawer-title" id="drawerTitle"></h3>
-            </div>
+            <h3 class="drawer-title" id="drawerTitle"></h3>
             <p class="drawer-summary" id="drawerSummary"></p>
             <div class="drawer-stats" id="drawerStats"></div>
             <div>
@@ -954,7 +951,7 @@
         </div>
     </aside>
 
-    <!-- Copy Toast -->
+    <!-- Single-Line Copy Toast -->
     <div class="toast" id="toast" role="status" aria-live="polite">Copied to clipboard</div>
 
     <script src="js/photo-fallback.js"></script>

@@ -1,6 +1,11 @@
+/* ============================================
+   DESIGN SYSTEM — MD TARIQUE AHAMAD
+   Inspired by abirrk.framer.website aesthetic:
+   Pure pitch-black canvas, burnt-orange accents,
+   DM Sans + DM Serif Display italic contrast.
+   ============================================ */
+
 @import url('css/variables.css');
-@import url('css/layout.css');
-@import url('css/motion.css');
-@import url('css/hero.css');
-@import url('css/work.css');
+@import url('css/components.css');
 @import url('css/sections.css');
+@import url('css/responsive.css');

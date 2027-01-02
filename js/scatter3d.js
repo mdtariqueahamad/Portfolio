@@ -185,6 +185,12 @@
             // Scroll scatter-upward state (0 = intact, 1 = scattered upward)
             this.scrollProgress = 0;
 
+            // Wormhole intro state (0 = collapsed in <MTA/> center, 1 = plotted)
+            this.introProgress = options.startCollapsed ? 0 : 1;
+            this.introStart = null;
+            this.introDuration = 1750;
+            this.introRunning = false;
+
             this.startTime = performance.now();
             this.rafId = null;
             this.init();
@@ -206,15 +212,22 @@
                 if (!this.initWebGL()) {
                     this.ctx2d = this.canvas.getContext('2d');
                 }
+                if (this.pendingIntroStart) {
+                    this.pendingIntroStart = false;
+                    this.introStart = performance.now();
+                    this.introRunning = true;
+                }
                 this.requestDraw();
             });
         }
 
         bindPointerEvents() {
             const onMove = (e) => {
-                if (this.scrollProgress > 0.85) {
-                    this.targetPointerActive = 0;
-                    this.requestDraw();
+                if (this.scrollProgress > 0.85 || window.scrollY > window.innerHeight) {
+                    if (this.targetPointerActive !== 0) {
+                        this.targetPointerActive = 0;
+                        this.requestDraw();
+                    }
                     return;
                 }
                 const rect = this.canvas.getBoundingClientRect();
@@ -244,8 +257,24 @@
             document.addEventListener('mouseleave', onLeave);
         }
 
+        startIntro(onComplete) {
+            this.onIntroComplete = onComplete;
+            this.introProgress = 0;
+            if (!this.positions) {
+                this.pendingIntroStart = true;
+                return;
+            }
+            this.introRunning = true;
+            this.introStart = performance.now();
+            this.requestDraw();
+        }
+
         setScrollProgress(p) {
-            this.scrollProgress = clamp(p, 0, 1);
+            const next = clamp(p, 0, 1);
+            if (Math.abs(next - this.scrollProgress) < 0.001) return;
+            const wasHidden = this.scrollProgress >= 0.99;
+            this.scrollProgress = next;
+            if (wasHidden && next >= 0.99) return;
             this.requestDraw();
         }
 
@@ -254,13 +283,32 @@
             const tick = () => {
                 this.rafId = null;
 
-                this.pointerX = lerp(this.pointerX, this.targetPointerX, 0.22);
-                this.pointerY = lerp(this.pointerY, this.targetPointerY, 0.22);
-                this.pointerActive = lerp(this.pointerActive, this.targetPointerActive, 0.14);
+                // Advance GPU wormhole intro burst → portrait plot
+                if (this.introRunning) {
+                    const elapsed = performance.now() - this.introStart;
+                    const raw = clamp(elapsed / this.introDuration, 0, 1);
+                    this.introProgress = raw;
+                    if (raw >= 1) {
+                        this.introRunning = false;
+                        this.introProgress = 1;
+                        if (typeof this.onIntroComplete === 'function') {
+                            const cb = this.onIntroComplete;
+                            this.onIntroComplete = null;
+                            cb();
+                        }
+                    }
+                }
+
+                // Silky spring glide on hover and gentle settle on release
+                this.pointerX = lerp(this.pointerX, this.targetPointerX, 0.14);
+                this.pointerY = lerp(this.pointerY, this.targetPointerY, 0.14);
+                const ease = this.targetPointerActive > this.pointerActive ? 0.14 : 0.07;
+                this.pointerActive = lerp(this.pointerActive, this.targetPointerActive, ease);
 
                 this.draw();
 
                 const stillAnimating =
+                    this.introRunning ||
                     this.pointerActive > 0.004 ||
                     Math.abs(this.pointerActive - this.targetPointerActive) > 0.004;
 
@@ -313,7 +361,7 @@
         resize() {
             const parent = this.canvas.parentElement;
             const rect = parent.getBoundingClientRect();
-            this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+            this.dpr = Math.min(window.devicePixelRatio || 1, 1.5);
             this.width = Math.max(240, Math.round(rect.width));
             this.height = Math.max(240, Math.round(rect.height));
             this.canvas.width = Math.round(this.width * this.dpr);
@@ -342,10 +390,13 @@
                 uniform vec2 uPointer;
                 uniform float uPointerActive;
                 uniform float uScroll;
+                uniform float uIntro;
                 uniform float uTime;
                 uniform float uPointSize;
 
                 varying float vAlpha;
+                varying float vLift;
+                varying float vHalo;
                 varying vec2 vModelPos;
 
                 void main() {
@@ -354,29 +405,61 @@
                     vec2 pxPos = ndc * halfRes;
 
                     // Subtle studio falloff matching warm right-side rim & deep left shadow
-                    float bottomFade = smoothstep(-1.0, -0.66, aPos.y);
-                    float keyBias = mix(0.56, 0.86, smoothstep(-0.85, 0.68, aPos.x));
+                    float bottomFade = smoothstep(-1.0, -0.64, aPos.y);
+                    float keyBias = mix(0.58, 0.90, smoothstep(-0.85, 0.68, aPos.x));
                     float alpha = keyBias * (0.28 + 0.72 * bottomFade);
+                    float lift = 0.0;
 
-                    // Hover isotropic particle scatter around cursor
+                    // Tiny fraction (~4%) form a delicate luminous rim/depth dusting
+                    float halo = smoothstep(0.955, 0.995, aRand.z);
+                    alpha *= mix(1.0, 0.78, halo);
+
+                    // Wormhole burst: particles erupt from <MTA/> center (0,0) in a spiral vortex and plot the portrait
+                    if (uIntro < 0.999) {
+                        float delay = aRand.z * 0.42;
+                        float localT = clamp((uIntro - delay) / (1.0 - delay), 0.0, 1.0);
+                        // Quintic ease-out for crisp burst & magnetic lock-in
+                        float inv = 1.0 - localT;
+                        float ease = 1.0 - inv * inv * inv * inv;
+
+                        float swirl = (1.0 - ease) * (3.2 + aRand.y * 4.5) * (aRand.x > 0.0 ? 1.0 : -1.0);
+                        float cs = cos(swirl);
+                        float sn = sin(swirl);
+                        vec2 target = pxPos;
+                        // Slight radial slingshot before settling onto exact pixel coordinate
+                        float burstScale = ease + sin(localT * 3.14159265) * 0.14 * (1.0 - ease);
+                        vec2 spiral = vec2(target.x * cs - target.y * sn, target.x * sn + target.y * cs);
+                        pxPos = spiral * burstScale;
+
+                        alpha *= smoothstep(0.0, 0.16, localT);
+                        lift = max(lift, (1.0 - ease) * 0.92);
+                    }
+
+                    // Smooth radial parting + delicate curl swirl around cursor (no harsh hole)
                     if (uPointerActive > 0.002) {
                         vec2 cursorPx = uPointer * halfRes;
                         vec2 diff = pxPos - cursorPx;
                         float d2 = dot(diff, diff);
-                        float sigma = 26.0;
-                        float dome = exp(-d2 / (2.0 * sigma * sigma)) * uPointerActive;
-                        if (dome > 0.002) {
-                            float angle = aRand.x * 3.14159265 + aRand.y * 1.5707963;
-                            vec2 isoDir = vec2(cos(angle), sin(angle));
-                            float mag = dome * (5.0 + aRand.z * 26.0);
-                            vec2 drift = vec2(
-                                cos(uTime * 2.1 + aRand.y * 12.566),
-                                sin(uTime * 2.3 + aRand.z * 18.849)
-                            ) * 1.6 * dome;
-                            pxPos += isoDir * mag + drift;
-                            if (dome > 0.24 && aRand.z < dome * 0.45) {
-                                alpha = 0.0;
-                            }
+                        float sigma = 48.0;
+                        float influence = exp(-d2 / (2.0 * sigma * sigma)) * uPointerActive;
+
+                        if (influence > 0.002) {
+                            float dist = sqrt(d2 + 9.0);
+                            vec2 radial = diff / dist;
+                            vec2 tangent = vec2(-radial.y, radial.x);
+                            float swirlSign = aRand.x > 0.0 ? 1.0 : -1.0;
+                            float ring = smoothstep(0.0, 18.0, dist) * influence;
+
+                            vec2 offset = radial * (ring * (14.0 + aRand.z * 16.0));
+                            offset += tangent * (ring * 9.0 * swirlSign * (0.4 + 0.6 * aRand.y));
+                            offset += vec2(
+                                cos(uTime * 1.6 + aRand.y * 12.566),
+                                sin(uTime * 1.8 + aRand.z * 18.849)
+                            ) * (1.8 * influence);
+
+                            pxPos += offset;
+                            lift = clamp(influence * (0.55 + 0.45 * aRand.z), 0.0, 1.0);
+                            alpha *= mix(1.0, 0.86 + 0.14 * aRand.z, ring * 0.4);
                         }
                     }
 
@@ -390,8 +473,10 @@
                     }
 
                     gl_Position = vec4(pxPos / halfRes, 0.0, 1.0);
-                    gl_PointSize = uPointSize;
+                    gl_PointSize = uPointSize + halo * 0.85 + lift * 0.55;
                     vAlpha = alpha;
+                    vLift = lift;
+                    vHalo = halo;
                     vModelPos = aPos;
                 }
             `;
@@ -399,18 +484,33 @@
             const fsSrc = `
                 precision mediump float;
                 varying float vAlpha;
+                varying float vLift;
+                varying float vHalo;
                 varying vec2 vModelPos;
                 void main() {
                     if (vAlpha <= 0.01) discard;
-                    // Obsidian Studio palette: warm alabaster + champagne rim vs cool pewter shadow
-                    float warmRim = smoothstep(-0.18, 0.78, vModelPos.x) * smoothstep(-0.55, 0.65, vModelPos.y);
+                    // Crisp solid-core dot with subtle velvet rim (never dims tiny dots)
+                    vec2 c = gl_PointCoord - vec2(0.5);
+                    float r2 = dot(c, c);
+                    if (r2 > 0.25) discard;
+                    float edge = smoothstep(0.25, 0.16, r2);
+
+                    // Cinematic tri-tone: cool slate shadow → warm alabaster → champagne-copper rim
+                    float rimLight = smoothstep(-0.12, 0.76, vModelPos.x) * smoothstep(-0.52, 0.68, vModelPos.y);
+                    float edgeCopper = smoothstep(0.32, 0.86, vModelPos.x) * smoothstep(-0.25, 0.72, vModelPos.y);
                     float coolShadow = smoothstep(0.18, -0.82, vModelPos.x);
-                    vec3 alabaster = vec3(0.92, 0.91, 0.89);
-                    vec3 champagne = vec3(0.96, 0.88, 0.74);
-                    vec3 pewter = vec3(0.68, 0.71, 0.77);
-                    vec3 col = mix(alabaster, pewter, coolShadow * 0.45);
-                    col = mix(col, champagne, warmRim * 0.42);
-                    gl_FragColor = vec4(col, vAlpha);
+
+                    vec3 alabaster = vec3(0.93, 0.92, 0.89);
+                    vec3 pewter = vec3(0.64, 0.68, 0.76);
+                    vec3 champagne = vec3(0.97, 0.89, 0.74);
+                    vec3 copper = vec3(0.92, 0.66, 0.46);
+
+                    vec3 col = mix(alabaster, pewter, coolShadow * 0.46);
+                    col = mix(col, champagne, rimLight * 0.46);
+                    col = mix(col, copper, edgeCopper * 0.26);
+                    col = mix(col, vec3(0.99, 0.92, 0.80), max(vLift * 0.36, vHalo * 0.28));
+
+                    gl_FragColor = vec4(col, vAlpha * edge);
                 }
             `;
 
@@ -434,6 +534,7 @@
                 uPointer: gl.getUniformLocation(this.prog, 'uPointer'),
                 uPointerActive: gl.getUniformLocation(this.prog, 'uPointerActive'),
                 uScroll: gl.getUniformLocation(this.prog, 'uScroll'),
+                uIntro: gl.getUniformLocation(this.prog, 'uIntro'),
                 uTime: gl.getUniformLocation(this.prog, 'uTime'),
                 uPointSize: gl.getUniformLocation(this.prog, 'uPointSize')
             };
@@ -447,6 +548,10 @@
 
         draw() {
             if (!this.positions) return;
+            if (this.scrollProgress >= 0.99 && this.gl) {
+                this.gl.clear(this.gl.COLOR_BUFFER_BIT);
+                return;
+            }
 
             const isDesktopWide = window.innerWidth > 960;
             const aspect = this.width / Math.max(1, this.height);
@@ -479,6 +584,7 @@
                 gl.uniform2f(this.loc.uPointer, this.pointerX, this.pointerY);
                 gl.uniform1f(this.loc.uPointerActive, this.pointerActive);
                 gl.uniform1f(this.loc.uScroll, this.scrollProgress);
+                gl.uniform1f(this.loc.uIntro, this.introProgress);
                 gl.uniform1f(this.loc.uTime, (performance.now() - this.startTime) * 0.001);
                 gl.uniform1f(this.loc.uPointSize, Math.max(1.0, Math.min(this.dpr, 1.75)));
 
