@@ -59,20 +59,28 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <!-- Subtle Global Atmosphere -->
+    <!-- Global Brutalist Architecture + Cinematic Lighting Rig -->
     <div class="atmosphere" aria-hidden="true">
+        <div class="atmo-grid"></div>
+        <div class="atmo-beams">
+            <div class="light-beam beam-key"></div>
+            <div class="light-beam beam-fill"></div>
+            <div class="light-beam beam-rim"></div>
+        </div>
+        <div class="atmo-vignette"></div>
         <div class="atmosphere-grain"></div>
     </div>
 
     <!-- Scroll Progress Hairline -->
     <div class="progress-bar" id="progressBar" aria-hidden="true"></div>
 
-    <!-- Minimal <MTA/> Wormhole Intro -->
+    <!-- Brutalist <MTA/> Aperture Intro -->
     <div class="wormhole-intro" id="preloader" aria-hidden="true">
+        <div class="wormhole-slit"></div>
         <div class="wormhole-core">
             <span class="wormhole-ring"></span>
             <span class="wormhole-tag"><span class="brand-bracket">&lt;</span>MTA<span class="brand-bracket">/&gt;</span></span>
@@ -133,6 +141,11 @@
              HERO — 210k Stippled WebGL Portrait + Editorial Contrast
              ============================================ -->
         <section class="hero" id="home">
+            <div class="hero-light-shaft" aria-hidden="true"></div>
+            <div class="hero-frame-marks" aria-hidden="true">
+                <span class="hero-tag-open"><span class="brand-bracket">&lt;</span>MTA<span class="brand-bracket">&gt;</span></span>
+                <span class="hero-tag-close"><span class="brand-bracket">&lt;/</span>MTA<span class="brand-bracket">&gt;</span></span>
+            </div>
             <div class="hero-portrait" id="heroPortrait">
                 <canvas class="hero-canvas" id="scatterCanvas" aria-label="MD Tarique Ahamad portrait rendered with 210,000 stippled light points"></canvas>
                 <div class="hero-scrim" aria-hidden="true"></div>
@@ -293,14 +306,12 @@
                             </div>
                             <div class="visual-foot">
                                 <span>OpenAI-compatible &middot; env-configured</span>
-                                <span>Dec 2026</span>
                             </div>
                         </div>
 
                         <div class="work-body">
                             <div class="work-meta">
                                 <span class="work-index">Case 01 &mdash; AI Tooling</span>
-                                <span>Dec 2026</span>
                             </div>
                             <h3 class="work-title">Synopse</h3>
                             <p class="work-summary">A multi-turn terminal AI agent built with Python and the OpenAI SDK. Configurable for any OpenAI-compatible endpoint via environment variables, engineered for real-time streaming and resilient chained tool execution.</p>
@@ -408,9 +419,9 @@
                                     <svg class="omni-radar-svg" viewBox="0 0 340 128" fill="none" aria-hidden="true">
                                         <defs>
                                             <linearGradient id="omniRouteGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                                                <stop offset="0%" stop-color="#e5d5b7"/>
-                                                <stop offset="50%" stop-color="#d97848"/>
-                                                <stop offset="100%" stop-color="#e5d5b7"/>
+                                                <stop offset="0%" stop-color="#ffd08a"/>
+                                                <stop offset="50%" stop-color="#ff5722"/>
+                                                <stop offset="100%" stop-color="#7ea4d4"/>
                                             </linearGradient>
                                         </defs>
                                         <circle class="omni-ring" cx="170" cy="64" r="24"/>
@@ -442,14 +453,12 @@
                             </div>
                             <div class="visual-foot">
                                 <span>600+ teams &middot; 2,800+ participants</span>
-                                <span>May 2026</span>
                             </div>
                         </div>
 
                         <div class="work-body">
                             <div class="work-meta">
                                 <span class="work-index">Case 03 &mdash; IoT &amp; Systems</span>
-                                <span>May 2026</span>
                             </div>
                             <h3 class="work-title">OmniBin</h3>
                             <p class="work-summary">Smart waste management platform built as a 5-member team lead &mdash; winning 2nd Place out of 600+ teams at BGI Hackathon 2026. Connects ESP32 sensor nodes with a FastAPI backend and live route-optimization map.</p>
@@ -664,7 +673,6 @@
                     <article class="award-tile">
                         <div class="award-head">
                             <span class="award-tag">2nd Place &middot; Team Lead</span>
-                            <span class="award-year">2026</span>
                         </div>
                         <h4>BGI Hackathon 2026</h4>
                         <p>Led a 5-member team to architect and ship the <strong>OmniBin IoT platform</strong>, placing 2nd out of <strong>600+ teams</strong> and <strong>2,800+ participants</strong>.</p>
@@ -673,7 +681,6 @@
                     <article class="award-tile">
                         <div class="award-head">
                             <span class="award-tag">National Finalist</span>
-                            <span class="award-year">2025</span>
                         </div>
                         <h4>CODECODE at IIT Bombay</h4>
                         <p>Advanced to the national finals among top student teams in a premier coding competition hosted at IIT Bombay.</p>
@@ -682,7 +689,6 @@
                     <article class="award-tile">
                         <div class="award-head">
                             <span class="award-tag">Top 7% Globally</span>
-                            <span class="award-year">Ongoing</span>
                         </div>
                         <h4>LeetCode Contest Rating 1828</h4>
                         <p>Consistent weekly contest performance backed by sustained problem solving across algorithmic topics in C++.</p>
@@ -698,7 +704,6 @@
                                     <span class="cert-name">Fundamentals of Agents (Unit 1)</span>
                                     <span class="cert-org">Hugging Face Agents Course &middot; AI Agents</span>
                                 </div>
-                                <span class="cert-date">Dec 2026</span>
                             </div>
 
                             <div class="cert-row">
@@ -710,7 +715,6 @@
                                         <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
                                     </button>
                                 </div>
-                                <span class="cert-date">Dec 2026</span>
                             </div>
 
                             <div class="cert-row">
@@ -718,7 +722,6 @@
                                     <span class="cert-name">Python Fundamentals</span>
                                     <span class="cert-org">Infosys Springboard &middot; Programming</span>
                                 </div>
-                                <span class="cert-date">Jul 2026</span>
                             </div>
 
                             <div class="cert-row">
@@ -726,7 +729,6 @@
                                     <span class="cert-name">C++ Programming Course</span>
                                     <span class="cert-org">Infosys Headstart &middot; Programming</span>
                                 </div>
-                                <span class="cert-date">Nov 2025</span>
                             </div>
                         </div>
                     </div>
@@ -736,7 +738,6 @@
                         <div class="edu-stack">
                             <div class="edu-item edu-item-primary">
                                 <div class="edu-top">
-                                    <span class="edu-span">2024 &mdash; 2028</span>
                                     <span class="edu-score">CGPA 8.47 / 10</span>
                                 </div>
                                 <h4>B.Tech, Computer Science &amp; Engineering</h4>
@@ -756,7 +757,6 @@
                                 </div>
                                 <div class="edu-compact-right">
                                     <span class="edu-score">84%</span>
-                                    <span class="edu-span">2023</span>
                                 </div>
                             </div>
 
@@ -767,7 +767,6 @@
                                 </div>
                                 <div class="edu-compact-right">
                                     <span class="edu-score">90%</span>
-                                    <span class="edu-span">2021</span>
                                 </div>
                             </div>
                         </div>
@@ -878,35 +877,13 @@
         </section>
     </main>
 
-    <!-- Elevated Footer — Whisper-Soft Horizon Glow + Numbered Hairline Nav -->
+    <!-- Minimal Closing Bar — ends right at Contact -->
     <footer class="site-footer">
-        <div class="footer-glow" aria-hidden="true"></div>
         <div class="container footer-inner">
-            <div class="footer-top">
-                <div>
-                    <a href="#home" class="brand-code" aria-label="Back to top">
-                        <span class="brand-bracket">&lt;</span>MTA<span class="brand-bracket">/&gt;</span>
-                    </a>
-                    <h2 class="footer-headline">Open to thoughtful engineering work.</h2>
-                    <a href="mailto:mdtariqbist@gmail.com" class="footer-email">mdtariqbist@gmail.com</a>
-                </div>
-
-                <nav class="footer-nav" aria-label="Footer navigation">
-                    <a href="#about" class="footer-nav-link"><span>About</span><span class="footer-nav-num">01</span></a>
-                    <a href="#work" class="footer-nav-link"><span>Work</span><span class="footer-nav-num">02</span></a>
-                    <a href="#stack" class="footer-nav-link"><span>Stack</span><span class="footer-nav-num">03</span></a>
-                    <a href="#credentials" class="footer-nav-link"><span>Credentials</span><span class="footer-nav-num">04</span></a>
-                    <a href="#contact" class="footer-nav-link"><span>Contact</span><span class="footer-nav-num">05</span></a>
-                </nav>
-            </div>
-
-            <div class="footer-bottom">
-                <span>&copy; 2027 MD Tarique Ahamad</span>
-                <a href="#home" class="btn btn-cream to-top flip-trigger" aria-label="Back to top">
-                    <span data-flip>Back to Top</span>
-                    <svg class="arrow-up" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 15l-6-6-6 6"/></svg>
-                </a>
-            </div>
+            <span class="footer-copy">&copy; MD Tarique Ahamad</span>
+            <a href="#home" class="footer-close-tag" aria-label="Back to top">
+                <span class="brand-bracket">&lt;/</span>MTA<span class="brand-bracket">&gt;</span>
+            </a>
         </div>
     </footer>
 

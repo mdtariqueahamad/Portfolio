@@ -8,7 +8,7 @@ window.PORTFOLIO_PROJECTS = {
     items: {
         synopse: {
             category: 'AI Agent · CLI',
-            date: 'Dec 2026',
+            date: '',
             org: 'Open Source CLI',
             role: 'Creator & Engineer',
             shortDesc: 'Multi-turn terminal AI agent built in Python with the OpenAI SDK — featuring real-time token streaming and resilient chained tool execution.',
@@ -57,7 +57,7 @@ window.PORTFOLIO_PROJECTS = {
         },
         omnibin: {
             category: 'IoT · Hackathon Winner',
-            date: 'May 2026',
+            date: '',
             org: 'BGI Hackathon 2026',
             role: 'Team Lead (5 Members)',
             shortDesc: 'End-to-end IoT waste monitoring and AI route-optimization platform that placed 2nd out of 600+ teams and 2,800+ participants.',

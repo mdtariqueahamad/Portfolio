@@ -14,8 +14,17 @@
     const clamp = (v, min, max) => Math.min(Math.max(v, min), max);
 
     /* ----------------------------------------
-       1. <MTA/> WORMHOLE INTRO & PORTRAIT PLOT
+       1. <MTA/> CIRCULAR WORMHOLE INTRO & PORTRAIT PLOT
+       Always returns cleanly to Hero top on refresh so
+       particles and hero copy burst straight from <MTA/>.
        ---------------------------------------- */
+    if ('scrollRestoration' in history) {
+        history.scrollRestoration = 'manual';
+    }
+    if (!window.location.hash) {
+        window.scrollTo(0, 0);
+    }
+
     let portrait3d = null;
     const scatterCanvas = document.getElementById('scatterCanvas');
     const preloader = document.getElementById('preloader');
@@ -39,7 +48,7 @@
             const dy = cy - (rect.top + rect.height * 0.5);
             el.style.setProperty('--throw-x', dx.toFixed(1) + 'px');
             el.style.setProperty('--throw-y', dy.toFixed(1) + 'px');
-            el.style.setProperty('--throw-delay', (idx * 95) + 'ms');
+            el.style.setProperty('--throw-delay', (idx * 85) + 'ms');
         });
     }
 
@@ -47,7 +56,7 @@
         document.body.classList.remove('is-intro', 'is-locked');
         if (preloader) {
             preloader.classList.add('is-done');
-            setTimeout(() => preloader.classList.add('is-hidden'), 720);
+            setTimeout(() => preloader.classList.add('is-hidden'), 680);
         }
         updateNavIndicator();
     }
@@ -56,36 +65,62 @@
         if (preloader) preloader.classList.add('is-hidden');
         document.body.classList.remove('is-intro', 'is-locked');
     } else {
-        // Measure final resting positions BEFORE collapsing items to <MTA/> center
+        // Measure exact resting positions at scroll=0 BEFORE collapsing into <MTA/> center
+        window.scrollTo(0, 0);
         computeHeroThrowOrigins();
         document.body.classList.add('is-intro', 'is-locked');
 
-        // Wait one paint so initial collapsed transform is committed
+        let introStarted = false;
+        let pageLoaded = document.readyState === 'complete';
+        let fontsReady = !document.fonts;
+        const startTs = performance.now();
+        const MIN_HOLD_MS = 650;
+        const MAX_WAIT_MS = 4000;
+
+        if (!pageLoaded) {
+            window.addEventListener('load', () => { pageLoaded = true; }, { once: true });
+        }
+        if (document.fonts && document.fonts.ready) {
+            document.fonts.ready.then(() => { fontsReady = true; });
+        }
+
+        const triggerBurst = () => {
+            if (introStarted) return;
+            introStarted = true;
+            preloader.classList.add('is-burst');
+            if (portrait3d && typeof portrait3d.startIntro === 'function') {
+                portrait3d.startIntro(() => finishIntro());
+            } else {
+                setTimeout(finishIntro, 900);
+            }
+            setTimeout(() => {
+                document.body.classList.remove('is-intro');
+            }, 90);
+            setTimeout(() => {
+                preloader.classList.add('is-done');
+            }, 520);
+        };
+
+        const checkReady = () => {
+            if (introStarted) return;
+            const elapsed = performance.now() - startTs;
+            const portraitReady = !portrait3d || Boolean(portrait3d.positions);
+            if ((elapsed >= MIN_HOLD_MS && pageLoaded && fontsReady && portraitReady) || elapsed >= MAX_WAIT_MS) {
+                triggerBurst();
+            } else {
+                setTimeout(checkReady, 80);
+            }
+        };
+
         requestAnimationFrame(() => {
             setTimeout(() => {
                 preloader.classList.add('is-charge');
-            }, 90);
-
-            setTimeout(() => {
-                preloader.classList.add('is-burst');
-                if (portrait3d && typeof portrait3d.startIntro === 'function') {
-                    portrait3d.startIntro(() => finishIntro());
-                } else {
-                    setTimeout(finishIntro, 1200);
-                }
-                // Throw the left-side hero items out of <MTA/> right as particles erupt
-                setTimeout(() => {
-                    document.body.classList.remove('is-intro');
-                }, 160);
-                // Dissolve <MTA/> smoothly once burst is well underway
-                setTimeout(() => {
-                    preloader.classList.add('is-done');
-                }, 1150);
-            }, 480);
+            }, 40);
+            setTimeout(checkReady, MIN_HOLD_MS);
         });
 
-        // Hard safety unlock so visitor is never trapped if image loads slowly
-        setTimeout(finishIntro, 3200);
+        // Hard safety unlock so visitor is never trapped on stalled connections
+        setTimeout(finishIntro, MAX_WAIT_MS + 1800);
     }
 
     /* ----------------------------------------
@@ -150,7 +185,7 @@
         const pr = navCenter.getBoundingClientRect();
         const lr = link.getBoundingClientRect();
         navIndicator.style.width = lr.width + 'px';
-        navIndicator.style.transform = 'translate3d(' + (lr.left - pr.left - 4).toFixed(1) + 'px, 0, 0)';
+        navIndicator.style.transform = 'translate3d(' + (lr.left - pr.left).toFixed(1) + 'px, 0, 0)';
         navIndicator.style.opacity = '1';
     }
 
@@ -170,8 +205,10 @@
         const y = window.scrollY;
         const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
 
+        const scrollFrac = clamp(y / maxScroll, 0, 1);
+        document.documentElement.style.setProperty('--scroll-p', scrollFrac.toFixed(4));
         if (progressBar) {
-            progressBar.style.transform = 'scaleX(' + clamp(y / maxScroll, 0, 1).toFixed(4) + ')';
+            progressBar.style.transform = 'scaleX(' + scrollFrac.toFixed(4) + ')';
         }
         if (siteHeader) {
             siteHeader.classList.toggle('is-scrolled', y > 36);
@@ -462,9 +499,19 @@
     });
 
     /* ----------------------------------------
-       8. SUBTLE MAGNETIC HERO CTAs
+       8. LOCAL BLOCK LIGHTING & MAGNETIC CTAs
+       Cursor grazing light strictly inside blocks
+       (no global page-wide cursor spotlight).
        ---------------------------------------- */
     if (canHover && !prefersReducedMotion) {
+        document.querySelectorAll('.work-card, .stat-cell, .cp-stat-box, .award-tile, .edu-item, .contact-card').forEach((card) => {
+            card.addEventListener('pointermove', (e) => {
+                const r = card.getBoundingClientRect();
+                card.style.setProperty('--mx', (e.clientX - r.left).toFixed(1) + 'px');
+                card.style.setProperty('--my', (e.clientY - r.top).toFixed(1) + 'px');
+            }, { passive: true });
+        });
+
         document.querySelectorAll('[data-magnetic]').forEach((btn) => {
             btn.addEventListener('pointermove', (e) => {
                 const r = btn.getBoundingClientRect();

@@ -188,7 +188,7 @@
             // Wormhole intro state (0 = collapsed in <MTA/> center, 1 = plotted)
             this.introProgress = options.startCollapsed ? 0 : 1;
             this.introStart = null;
-            this.introDuration = 1750;
+            this.introDuration = 1450;
             this.introRunning = false;
 
             this.startTime = performance.now();
@@ -473,7 +473,7 @@
                     }
 
                     gl_Position = vec4(pxPos / halfRes, 0.0, 1.0);
-                    gl_PointSize = uPointSize + halo * 0.85 + lift * 0.55;
+                    gl_PointSize = uPointSize + halo * 0.35 + lift * 0.35;
                     vAlpha = alpha;
                     vLift = lift;
                     vHalo = halo;
@@ -495,20 +495,17 @@
                     if (r2 > 0.25) discard;
                     float edge = smoothstep(0.25, 0.16, r2);
 
-                    // Cinematic tri-tone: cool slate shadow → warm alabaster → champagne-copper rim
-                    float rimLight = smoothstep(-0.12, 0.76, vModelPos.x) * smoothstep(-0.52, 0.68, vModelPos.y);
-                    float edgeCopper = smoothstep(0.32, 0.86, vModelPos.x) * smoothstep(-0.25, 0.72, vModelPos.y);
-                    float coolShadow = smoothstep(0.18, -0.82, vModelPos.x);
+                    // Clean sculptural monochrome silver-bone stipple with a subtle warm rim whisper
+                    float rimLight = smoothstep(0.05, 0.78, vModelPos.x) * smoothstep(-0.48, 0.74, vModelPos.y);
+                    float coolShadow = smoothstep(0.15, -0.82, vModelPos.x);
 
-                    vec3 alabaster = vec3(0.93, 0.92, 0.89);
-                    vec3 pewter = vec3(0.64, 0.68, 0.76);
-                    vec3 champagne = vec3(0.97, 0.89, 0.74);
-                    vec3 copper = vec3(0.92, 0.66, 0.46);
+                    vec3 bone = vec3(0.93, 0.92, 0.89);
+                    vec3 shadow = vec3(0.68, 0.70, 0.73);
+                    vec3 warmRim = vec3(0.97, 0.92, 0.83);
 
-                    vec3 col = mix(alabaster, pewter, coolShadow * 0.46);
-                    col = mix(col, champagne, rimLight * 0.46);
-                    col = mix(col, copper, edgeCopper * 0.26);
-                    col = mix(col, vec3(0.99, 0.92, 0.80), max(vLift * 0.36, vHalo * 0.28));
+                    vec3 col = mix(bone, shadow, coolShadow * 0.28);
+                    col = mix(col, warmRim, rimLight * 0.26);
+                    col = mix(col, vec3(0.98, 0.95, 0.88), max(vLift * 0.25, vHalo * 0.16));
 
                     gl_FragColor = vec4(col, vAlpha * edge);
                 }
@@ -561,10 +558,16 @@
                 sizePx = Math.min(this.height * 1.12, this.width * 0.64);
                 offsetX = clamp(0.38 + (aspect - 1.38) * 0.09, 0.32, 0.54);
                 offsetY = -0.06;
-            } else {
-                sizePx = Math.min(this.width * 1.08, this.height * 1.18);
+            } else if (window.innerWidth <= 767) {
+                // Phone poster layout: frame portrait cleanly in the upper half above hero text
+                sizePx = Math.min(this.width * 0.94, this.height * 0.54);
                 offsetX = 0.0;
-                offsetY = -0.04;
+                offsetY = 0.26;
+            } else {
+                // Tablet portrait layout
+                sizePx = Math.min(this.width * 0.92, this.height * 0.72);
+                offsetX = 0.0;
+                offsetY = 0.18;
             }
 
             const scaleX = sizePx / this.width;
@@ -586,7 +589,10 @@
                 gl.uniform1f(this.loc.uScroll, this.scrollProgress);
                 gl.uniform1f(this.loc.uIntro, this.introProgress);
                 gl.uniform1f(this.loc.uTime, (performance.now() - this.startTime) * 0.001);
-                gl.uniform1f(this.loc.uPointSize, Math.max(1.0, Math.min(this.dpr, 1.75)));
+                const ptSize = isDesktopWide
+                    ? Math.max(1.0, Math.min(this.dpr, 1.45))
+                    : Math.max(1.0, Math.min(this.dpr * 0.62, 1.15));
+                gl.uniform1f(this.loc.uPointSize, ptSize);
 
                 gl.bindBuffer(gl.ARRAY_BUFFER, this.posBuf);
                 gl.enableVertexAttribArray(this.loc.aPos);
