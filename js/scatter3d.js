@@ -11,6 +11,8 @@
 
     const POINT_COUNT = 210000;
     const SAMPLE_SIZE = 360;
+    const GRID_SIZE = 72;
+    const MAX_DISP = 340.0;
 
     const clamp = (v, min, max) => Math.min(Math.max(v, min), max);
     const lerp = (a, b, t) => a + (b - a) * t;
@@ -179,13 +181,30 @@
             this.isCompact = window.innerWidth <= 960 || !this.canHover;
             this.maxPoints = this.isCompact ? 65000 : POINT_COUNT;
 
-            // Cursor hover scatter state
-            this.pointerX = 0;
-            this.pointerY = 0;
-            this.targetPointerX = 0;
-            this.targetPointerY = 0;
-            this.pointerActive = 0;
-            this.targetPointerActive = 0;
+            // Real per-cell damped-spring & momentum physics field (48x48 grid)
+            const cellCount = GRID_SIZE * GRID_SIZE;
+            this.dispX = new Float32Array(cellCount);
+            this.dispY = new Float32Array(cellCount);
+            this.velX = new Float32Array(cellCount);
+            this.velY = new Float32Array(cellCount);
+            this.tmpVelX = new Float32Array(cellCount);
+            this.tmpVelY = new Float32Array(cellCount);
+            this.tmpDispX = new Float32Array(cellCount);
+            this.tmpDispY = new Float32Array(cellCount);
+            this.gridBytes = new Uint8Array(cellCount * 4);
+            this.dispTex = null;
+            this.hasVertexTex = false;
+            this.gridActive = false;
+
+            // Pointer movement state for continuous swept-segment impulses
+            this.hasPrevPointer = false;
+            this.prevRawX = 0;
+            this.prevRawY = 0;
+            this.prevMoveTime = 0;
+            this.smoothVx = 0;
+            this.smoothVy = 0;
+            this.pendingImpulses = [];
+            this.lastTickTime = performance.now();
 
             // Scroll scatter-upward state (0 = intact, 1 = scattered upward)
             this.scrollProgress = 0;
@@ -232,37 +251,235 @@
             const onMove = (e) => {
                 if (e.pointerType && e.pointerType !== 'mouse') return;
                 if (this.scrollProgress > 0.85 || window.scrollY > window.innerHeight) {
-                    if (this.targetPointerActive !== 0) {
-                        this.targetPointerActive = 0;
-                        this.requestDraw();
-                    }
+                    this.hasPrevPointer = false;
                     return;
                 }
                 const rect = this.canvas.getBoundingClientRect();
-                if (
+                const inside =
                     e.clientX >= rect.left - 40 &&
                     e.clientX <= rect.right + 40 &&
                     e.clientY >= rect.top &&
-                    e.clientY <= rect.bottom
-                ) {
+                    e.clientY <= rect.bottom;
+
+                if (inside) {
                     const nx = ((e.clientX - rect.left) / rect.width) * 2.0 - 1.0;
                     const ny = 1.0 - ((e.clientY - rect.top) / rect.height) * 2.0;
-                    this.targetPointerX = nx;
-                    this.targetPointerY = ny;
-                    this.targetPointerActive = 1.0;
+                    const now = performance.now();
+
+                    if (this.hasPrevPointer) {
+                        const rawDtMs = now - this.prevMoveTime;
+                        if (rawDtMs > 80) {
+                            this.smoothVx = 0;
+                            this.smoothVy = 0;
+                        }
+                        const dxPx = (nx - this.prevRawX) * (this.width * 0.5);
+                        const dyPx = (ny - this.prevRawY) * (this.height * 0.5);
+                        const stepPx = Math.hypot(dxPx, dyPx);
+                        if (stepPx > 0.35) {
+                            const dt = clamp(rawDtMs * 0.001, 0.008, 0.05);
+                            const instVx = clamp(dxPx / dt, -2200, 2200);
+                            const instVy = clamp(dyPx / dt, -2200, 2200);
+                            // Low-pass filter removes bursty mouse/trackpad event jitter
+                            this.smoothVx = lerp(this.smoothVx, instVx, 0.45);
+                            this.smoothVy = lerp(this.smoothVy, instVy, 0.45);
+                            const smoothSpeed = Math.hypot(this.smoothVx, this.smoothVy);
+                            // Queue real cursor segment (ax,ay)->(bx,by) with filtered velocity
+                            this.pendingImpulses.push({
+                                ax: this.prevRawX * 0.5 + 0.5,
+                                ay: this.prevRawY * 0.5 + 0.5,
+                                bx: nx * 0.5 + 0.5,
+                                by: ny * 0.5 + 0.5,
+                                vx: this.smoothVx,
+                                vy: this.smoothVy,
+                                speed: smoothSpeed
+                            });
+                            if (this.pendingImpulses.length > 10) {
+                                this.pendingImpulses.shift();
+                            }
+                            this.gridActive = true;
+                            this.requestDraw();
+                        }
+                    } else {
+                        this.smoothVx = 0;
+                        this.smoothVy = 0;
+                    }
+
+                    this.prevRawX = nx;
+                    this.prevRawY = ny;
+                    this.prevMoveTime = now;
+                    this.hasPrevPointer = true;
                 } else {
-                    this.targetPointerActive = 0.0;
+                    this.hasPrevPointer = false;
                 }
-                this.requestDraw();
             };
 
             const onLeave = () => {
-                this.targetPointerActive = 0.0;
-                this.requestDraw();
+                this.hasPrevPointer = false;
             };
 
             window.addEventListener('pointermove', onMove, { passive: true });
             document.addEventListener('mouseleave', onLeave);
+        }
+
+        stepPhysics(dt) {
+            const N = GRID_SIZE;
+            const halfW = this.width * 0.5;
+            const halfH = this.height * 0.5;
+
+            // 1. Inject queued cursor broom segments as continuous velocity impulses
+            while (this.pendingImpulses.length > 0) {
+                const imp = this.pendingImpulses.shift();
+                const normSpeed = clamp(imp.speed / 1500, 0, 1);
+                // Tight brush area: 22px slow -> 58px fast flick
+                const radiusPx = 22.0 + Math.pow(normSpeed, 0.75) * 36.0;
+                const r2 = radiusPx * radiusPx;
+                // Stronger throw velocity so particles scatter far like loose dust
+                const coupling = 0.42 + normSpeed * 0.56;
+                const targetVx = imp.vx * 1.15;
+                const targetVy = imp.vy * 1.15;
+                const dirLen = Math.max(imp.speed, 1e-4);
+                const dirX = imp.vx / dirLen;
+                const dirY = imp.vy / dirLen;
+                const perpX = -dirY;
+                const perpY = dirX;
+                const fanStrength = 55.0 + normSpeed * 380.0;
+
+                // Compute tight bounding box in grid coordinates
+                const minU = Math.min(imp.ax, imp.bx) - radiusPx / this.width;
+                const maxU = Math.max(imp.ax, imp.bx) + radiusPx / this.width;
+                const minV = Math.min(imp.ay, imp.by) - radiusPx / this.height;
+                const maxV = Math.max(imp.ay, imp.by) + radiusPx / this.height;
+
+                const ix0 = Math.max(0, Math.floor(minU * (N - 1)));
+                const ix1 = Math.min(N - 1, Math.ceil(maxU * (N - 1)));
+                const iy0 = Math.max(0, Math.floor(minV * (N - 1)));
+                const iy1 = Math.min(N - 1, Math.ceil(maxV * (N - 1)));
+
+                const axPx = (imp.ax * 2 - 1) * halfW;
+                const ayPx = (imp.ay * 2 - 1) * halfH;
+                const bxPx = (imp.bx * 2 - 1) * halfW;
+                const byPx = (imp.by * 2 - 1) * halfH;
+                const abX = bxPx - axPx;
+                const abY = byPx - ayPx;
+                const abLen2 = Math.max(abX * abX + abY * abY, 1e-4);
+
+                for (let iy = iy0; iy <= iy1; iy++) {
+                    const cyPx = ((iy / (N - 1)) * 2 - 1) * halfH;
+                    const row = iy * N;
+                    for (let ix = ix0; ix <= ix1; ix++) {
+                        const cxPx = ((ix / (N - 1)) * 2 - 1) * halfW;
+                        // Closest point on the continuous stroke segment (zero gaps, zero slicing)
+                        const t = clamp(((cxPx - axPx) * abX + (cyPx - ayPx) * abY) / abLen2, 0, 1);
+                        const dx = cxPx - (axPx + abX * t);
+                        const dy = cyPx - (ayPx + abY * t);
+                        const d2 = dx * dx + dy * dy;
+                        if (d2 >= r2) continue;
+
+                        const nd = 1.0 - d2 / r2;
+                        const w = nd * nd * nd;
+                        const idx = row + ix;
+
+                        // Smooth velocity transfer + natural gentle outward fan (continuous through 0!)
+                        const cross = (dx * perpX + dy * perpY) / radiusPx;
+                        const blend = w * coupling;
+                        this.velX[idx] = clamp(lerp(this.velX[idx], targetVx, blend) + perpX * cross * fanStrength * w, -3400, 3400);
+                        this.velY[idx] = clamp(lerp(this.velY[idx], targetVy, blend) + perpY * cross * fanStrength * w, -3400, 3400);
+                    }
+                }
+            }
+
+            // 2. Sub-stepped diffusion + looser spring so particles coast far before gliding home
+            const subSteps = 2;
+            const subDt = Math.min(dt / subSteps, 0.016);
+            const springK = 9.5;
+            const dampC = 5.2; // Loose, floaty throw with smooth no-bounce return
+            const diffAlpha = Math.min(0.10, 4.2 * subDt);
+            const dispSmooth = Math.min(0.03, 1.2 * subDt);
+            let maxEnergy = 0;
+
+            for (let step = 0; step < subSteps; step++) {
+                // Smooth neighbor velocity & displacement diffusion for liquid motion
+                for (let iy = 1; iy < N - 1; iy++) {
+                    const row = iy * N;
+                    for (let ix = 1; ix < N - 1; ix++) {
+                        const i = row + ix;
+                        const avgVx = (this.velX[i - 1] + this.velX[i + 1] + this.velX[i - N] + this.velX[i + N]) * 0.25;
+                        const avgVy = (this.velY[i - 1] + this.velY[i + 1] + this.velY[i - N] + this.velY[i + N]) * 0.25;
+                        this.tmpVelX[i] = this.velX[i] + (avgVx - this.velX[i]) * diffAlpha;
+                        this.tmpVelY[i] = this.velY[i] + (avgVy - this.velY[i]) * diffAlpha;
+
+                        const avgDx = (this.dispX[i - 1] + this.dispX[i + 1] + this.dispX[i - N] + this.dispX[i + N]) * 0.25;
+                        const avgDy = (this.dispY[i - 1] + this.dispY[i + 1] + this.dispY[i - N] + this.dispY[i + N]) * 0.25;
+                        this.tmpDispX[i] = this.dispX[i] + (avgDx - this.dispX[i]) * dispSmooth;
+                        this.tmpDispY[i] = this.dispY[i] + (avgDy - this.dispY[i]) * dispSmooth;
+                    }
+                }
+
+                maxEnergy = 0;
+                for (let iy = 0; iy < N; iy++) {
+                    const row = iy * N;
+                    const isBorderY = iy === 0 || iy === N - 1;
+                    for (let ix = 0; ix < N; ix++) {
+                        const i = row + ix;
+                        if (isBorderY || ix === 0 || ix === N - 1) {
+                            this.velX[i] = 0;
+                            this.velY[i] = 0;
+                            this.dispX[i] = 0;
+                            this.dispY[i] = 0;
+                            continue;
+                        }
+                        let vx = this.tmpVelX[i];
+                        let vy = this.tmpVelY[i];
+                        let dx = this.tmpDispX[i];
+                        let dy = this.tmpDispY[i];
+
+                        // Real damped spring force restoring every particle back to home (0, 0)
+                        vx += (-springK * dx - dampC * vx) * subDt;
+                        vy += (-springK * dy - dampC * vy) * subDt;
+                        dx = clamp(dx + vx * subDt, -MAX_DISP, MAX_DISP);
+                        dy = clamp(dy + vy * subDt, -MAX_DISP, MAX_DISP);
+
+                        this.velX[i] = vx;
+                        this.velY[i] = vy;
+                        this.dispX[i] = dx;
+                        this.dispY[i] = dy;
+
+                        const energy = Math.abs(dx) + Math.abs(dy) + (Math.abs(vx) + Math.abs(vy)) * 0.08;
+                        if (energy > maxEnergy) maxEnergy = energy;
+                    }
+                }
+            }
+
+            // 3. Snap cleanly to exact zero once settled and sleep RAF loop
+            const settled = maxEnergy < 0.08 && this.pendingImpulses.length === 0;
+            const total = N * N;
+            if (settled) {
+                this.dispX.fill(0);
+                this.dispY.fill(0);
+                this.velX.fill(0);
+                this.velY.fill(0);
+                this.gridActive = false;
+            }
+
+            // 4. Pack 16-bit displacement into tiny 9 KB RGBA8 texture (exact 0 = 128,0)
+            const invMax = 32767.0 / MAX_DISP;
+            const bytes = this.gridBytes;
+            for (let i = 0; i < total; i++) {
+                const i4 = i * 4;
+                const qx = clamp(Math.round(this.dispX[i] * invMax) + 32768, 0, 65535);
+                const qy = clamp(Math.round(this.dispY[i] * invMax) + 32768, 0, 65535);
+                bytes[i4] = (qx >> 8) & 255;
+                bytes[i4 + 1] = qx & 255;
+                bytes[i4 + 2] = (qy >> 8) & 255;
+                bytes[i4 + 3] = qy & 255;
+            }
+
+            if (this.gl && this.dispTex) {
+                const gl = this.gl;
+                gl.activeTexture(gl.TEXTURE0);
+                gl.bindTexture(gl.TEXTURE_2D, this.dispTex);
+                gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, N, N, gl.RGBA, gl.UNSIGNED_BYTE, bytes);
+            }
         }
 
         startIntro(onComplete) {
@@ -288,12 +505,16 @@
 
         requestDraw() {
             if (this.rafId) return;
+            this.lastTickTime = performance.now();
             const tick = () => {
                 this.rafId = null;
+                const now = performance.now();
+                const dt = clamp((now - this.lastTickTime) * 0.001, 0.001, 0.05);
+                this.lastTickTime = now;
 
                 // Advance GPU wormhole intro burst → portrait plot
                 if (this.introRunning) {
-                    const elapsed = performance.now() - this.introStart;
+                    const elapsed = now - this.introStart;
                     const raw = clamp(elapsed / this.introDuration, 0, 1);
                     this.introProgress = raw;
                     if (raw >= 1) {
@@ -307,18 +528,13 @@
                     }
                 }
 
-                // Silky spring glide on hover and gentle settle on release
-                this.pointerX = lerp(this.pointerX, this.targetPointerX, 0.14);
-                this.pointerY = lerp(this.pointerY, this.targetPointerY, 0.14);
-                const ease = this.targetPointerActive > this.pointerActive ? 0.14 : 0.07;
-                this.pointerActive = lerp(this.pointerActive, this.targetPointerActive, ease);
+                if (this.hasVertexTex && (this.gridActive || this.pendingImpulses.length > 0)) {
+                    this.stepPhysics(dt);
+                }
 
                 this.draw();
 
-                const stillAnimating =
-                    this.introRunning ||
-                    this.pointerActive > 0.004 ||
-                    Math.abs(this.pointerActive - this.targetPointerActive) > 0.004;
+                const stillAnimating = this.introRunning || this.gridActive;
 
                 if (stillAnimating) {
                     this.rafId = requestAnimationFrame(tick);
@@ -409,8 +625,8 @@
                 uniform vec2 uScale;
                 uniform vec2 uOffset;
                 uniform vec2 uResolution;
-                uniform vec2 uPointer;
-                uniform float uPointerActive;
+                uniform sampler2D uDispTex;
+                uniform float uHasDisp;
                 uniform float uScroll;
                 uniform float uIntro;
                 uniform float uTime;
@@ -420,6 +636,30 @@
                 varying float vLift;
                 varying float vHalo;
                 varying vec2 vModelPos;
+
+                vec2 decodeDisp(vec2 uv) {
+                    vec4 s = texture2D(uDispTex, uv);
+                    float dx = (s.r * 65280.0 + s.g * 255.0 - 32768.0) * ${(MAX_DISP / 32767.0).toFixed(6)};
+                    float dy = (s.b * 65280.0 + s.a * 255.0 - 32768.0) * ${(MAX_DISP / 32767.0).toFixed(6)};
+                    return vec2(dx, dy);
+                }
+
+                vec2 sampleDispSmooth(vec2 uv) {
+                    vec2 g = clamp(uv, 0.0, 1.0) * ${(GRID_SIZE - 1).toFixed(1)};
+                    vec2 i = floor(g);
+                    vec2 f = fract(g);
+                    vec2 sf = f * f * (3.0 - 2.0 * f);
+                    float inv = ${(1.0 / GRID_SIZE).toFixed(6)};
+                    vec2 uv00 = (i + vec2(0.5)) * inv;
+                    vec2 uv10 = (i + vec2(1.5, 0.5)) * inv;
+                    vec2 uv01 = (i + vec2(0.5, 1.5)) * inv;
+                    vec2 uv11 = (i + vec2(1.5)) * inv;
+                    return mix(
+                        mix(decodeDisp(uv00), decodeDisp(uv10), sf.x),
+                        mix(decodeDisp(uv01), decodeDisp(uv11), sf.x),
+                        sf.y
+                    );
+                }
 
                 void main() {
                     vec2 ndc = aPos * uScale + uOffset;
@@ -457,31 +697,23 @@
                         lift = max(lift, (1.0 - ease) * 0.92);
                     }
 
-                    // Smooth radial parting + delicate curl swirl around cursor (no harsh hole)
-                    if (uPointerActive > 0.002) {
-                        vec2 cursorPx = uPointer * halfRes;
-                        vec2 diff = pxPos - cursorPx;
-                        float d2 = dot(diff, diff);
-                        float sigma = 48.0;
-                        float influence = exp(-d2 / (2.0 * sigma * sigma)) * uPointerActive;
+                    // Real damped-spring & momentum physics field sampled per particle.
+                    // Per-particle mass variance + displacement-scaled dust scatter makes it
+                    // read as real loose particles sweeping forward and gliding back in phase.
+                    if (uHasDisp > 0.5) {
+                        vec2 uv = ndc * 0.5 + 0.5;
+                        vec2 fieldDisp = sampleDispSmooth(uv);
+                        float fieldLen = length(fieldDisp);
+                        if (fieldLen > 0.05) {
+                            // Loose per-particle travel variance breaks up the "rubber sheet" look
+                            float grain = 0.45 + 1.25 * aRand.z;
+                            // Real dust cloud dispersion ONLY while airborne (exact 0 when restored!)
+                            float puff = smoothstep(4.0, 90.0, fieldLen) * 42.0;
+                            vec2 scatter = vec2(aRand.x, aRand.y) * (puff * (0.35 + 0.65 * aRand.z));
 
-                        if (influence > 0.002) {
-                            float dist = sqrt(d2 + 9.0);
-                            vec2 radial = diff / dist;
-                            vec2 tangent = vec2(-radial.y, radial.x);
-                            float swirlSign = aRand.x > 0.0 ? 1.0 : -1.0;
-                            float ring = smoothstep(0.0, 18.0, dist) * influence;
-
-                            vec2 offset = radial * (ring * (14.0 + aRand.z * 16.0));
-                            offset += tangent * (ring * 9.0 * swirlSign * (0.4 + 0.6 * aRand.y));
-                            offset += vec2(
-                                cos(uTime * 1.6 + aRand.y * 12.566),
-                                sin(uTime * 1.8 + aRand.z * 18.849)
-                            ) * (1.8 * influence);
-
-                            pxPos += offset;
-                            lift = clamp(influence * (0.55 + 0.45 * aRand.z), 0.0, 1.0);
-                            alpha *= mix(1.0, 0.86 + 0.14 * aRand.z, ring * 0.4);
+                            pxPos += fieldDisp * grain + scatter;
+                            lift = max(lift, clamp(fieldLen / 75.0, 0.0, 1.0));
+                            alpha *= mix(1.0, 0.72 + 0.28 * aRand.z, clamp(fieldLen / 120.0, 0.0, 0.65));
                         }
                     }
 
@@ -544,14 +776,33 @@
             gl.bindBuffer(gl.ARRAY_BUFFER, this.randBuf);
             gl.bufferData(gl.ARRAY_BUFFER, this.rands, gl.STATIC_DRAW);
 
+            this.hasVertexTex = this.canHover && gl.getParameter(gl.MAX_VERTEX_TEXTURE_IMAGE_UNITS) > 0;
+            if (this.hasVertexTex) {
+                // Initialize neutral exact-zero displacement bytes (128, 0 = 0.000 px)
+                for (let i = 0; i < this.gridBytes.length; i += 4) {
+                    this.gridBytes[i] = 128;
+                    this.gridBytes[i + 1] = 0;
+                    this.gridBytes[i + 2] = 128;
+                    this.gridBytes[i + 3] = 0;
+                }
+                this.dispTex = gl.createTexture();
+                gl.activeTexture(gl.TEXTURE0);
+                gl.bindTexture(gl.TEXTURE_2D, this.dispTex);
+                gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+                gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+                gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+                gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+                gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, GRID_SIZE, GRID_SIZE, 0, gl.RGBA, gl.UNSIGNED_BYTE, this.gridBytes);
+            }
+
             this.loc = {
                 aPos: gl.getAttribLocation(this.prog, 'aPos'),
                 aRand: gl.getAttribLocation(this.prog, 'aRand'),
                 uScale: gl.getUniformLocation(this.prog, 'uScale'),
                 uOffset: gl.getUniformLocation(this.prog, 'uOffset'),
                 uResolution: gl.getUniformLocation(this.prog, 'uResolution'),
-                uPointer: gl.getUniformLocation(this.prog, 'uPointer'),
-                uPointerActive: gl.getUniformLocation(this.prog, 'uPointerActive'),
+                uDispTex: gl.getUniformLocation(this.prog, 'uDispTex'),
+                uHasDisp: gl.getUniformLocation(this.prog, 'uHasDisp'),
                 uScroll: gl.getUniformLocation(this.prog, 'uScroll'),
                 uIntro: gl.getUniformLocation(this.prog, 'uIntro'),
                 uTime: gl.getUniformLocation(this.prog, 'uTime'),
@@ -607,8 +858,12 @@
                 gl.uniform2f(this.loc.uScale, scaleX, scaleY);
                 gl.uniform2f(this.loc.uOffset, offsetX, offsetY);
                 gl.uniform2f(this.loc.uResolution, this.width, this.height);
-                gl.uniform2f(this.loc.uPointer, this.pointerX, this.pointerY);
-                gl.uniform1f(this.loc.uPointerActive, this.pointerActive);
+                if (this.hasVertexTex && this.dispTex) {
+                    gl.activeTexture(gl.TEXTURE0);
+                    gl.bindTexture(gl.TEXTURE_2D, this.dispTex);
+                    gl.uniform1i(this.loc.uDispTex, 0);
+                }
+                gl.uniform1f(this.loc.uHasDisp, this.hasVertexTex && this.gridActive ? 1.0 : 0.0);
                 gl.uniform1f(this.loc.uScroll, this.scrollProgress);
                 gl.uniform1f(this.loc.uIntro, this.introProgress);
                 gl.uniform1f(this.loc.uTime, (performance.now() - this.startTime) * 0.001);
